@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ventas PotenciaIA</title>
+<title>Ventas potencIA</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700&family=Inter:wght@400;500;600&display=swap">
@@ -152,6 +152,16 @@ details.data{margin-top:10px;font-size:13px;color:var(--muted)}
 details.data summary{cursor:pointer}
 details.data table{margin-top:8px;font-size:13px}
 .spin{display:grid;place-items:center;min-height:40vh;color:var(--muted)}
+/* Oportunidades */
+.opgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.op{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.op .head{display:flex;gap:12px;align-items:flex-start}
+.op .score{flex:0 0 auto;width:54px;height:54px;border-radius:12px;display:grid;place-items:center;font:700 20px var(--f-display);background:var(--surface-2);color:var(--muted)}
+.op .score.hi{background:var(--ok-soft);color:var(--ok)} .op .score.mid{background:var(--brand-soft);color:var(--brand)}
+.op .score small{display:block;font:500 10px var(--f-body);margin-top:-6px;opacity:.8}
+.op .lbl{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.op .ap{background:var(--brand-soft);border-radius:10px;padding:10px 12px;font-size:14px;font-style:italic}
+nav.tabs{overflow-x:auto;max-width:100%} nav.tabs button{white-space:nowrap}
 /* Hoy */
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:22px}
 .tile{all:unset;box-sizing:border-box;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -165,7 +175,7 @@ details.data table{margin-top:8px;font-size:13px}
 .tile.late b{color:var(--late)} .tile.ok b{color:var(--ok)}
 .weekbar{display:flex;align-items:center;gap:8px;margin:0 0 12px}
 .weekbar h2{font-size:18px;margin-right:auto}
-.wk{display:grid;grid-template-columns:repeat(7,minmax(130px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px}
+.wk{display:grid;grid-template-columns:repeat(5,minmax(150px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px}
 .wk .col{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:220px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .wk .col.today{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand) inset}
 .wk .col.we{background:var(--surface-2)}
@@ -175,7 +185,7 @@ details.data table{margin-top:8px;font-size:13px}
 .wk .col.today .dh2 span,.wk .col.today .dh2 b{color:var(--brand)}
 .wk .free{color:var(--faint);font-size:13px}
 .ev small{display:block;font-weight:400;opacity:.8;font-size:11px;overflow:hidden;text-overflow:ellipsis}
-.pend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+.pend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px}
 .pend button{all:unset;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
 .pend button:hover{border-color:var(--brand)}
 .pend button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
@@ -208,7 +218,7 @@ input[type=checkbox]{accent-color:var(--brand)}
 @media (max-width:760px){
   .stats,.stats.six{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cols,.mgrid{grid-template-columns:minmax(0,1fr)}
-  nav.tabs{order:3;width:100%} nav.tabs button{flex:1;padding:7px 4px;font-size:13px}
+  nav.tabs{order:3;width:100%} nav.tabs button{flex:0 0 auto;padding:7px 10px;font-size:13px}
   .outcomes{grid-template-columns:minmax(0,1fr)}
   .tiles{grid-template-columns:repeat(2,minmax(0,1fr))} .pend{grid-template-columns:minmax(0,1fr)}
   .cal{display:none} .callist{display:flex}
@@ -221,10 +231,11 @@ input[type=checkbox]{accent-color:var(--brand)}
 <body>
 <div class="notice" id="notice" hidden></div>
 <header class="top"><div class="wrap topin">
-  <div class="logo"><div class="logo-icon">P</div><div class="logo-name">PotenciaIA</div><span class="logo-badge">Ventas</span></div>
+  <div class="logo"><div class="logo-icon">P</div><div class="logo-name">potencIA</div><span class="logo-badge">Ventas</span></div>
   <nav class="tabs" role="tablist" id="tabs" hidden>
     <button role="tab" data-view="hoy" aria-selected="true">Hoy</button>
     <button role="tab" data-view="agenda" aria-selected="false">Agenda</button>
+    <button role="tab" data-view="oportunidades" aria-selected="false">Oportunidades<span class="count" id="opCount" style="margin-left:6px" hidden></span></button>
     <button role="tab" data-view="potenciales" aria-selected="false">Outbound</button>
     <button role="tab" data-view="ventas" aria-selected="false">Ventas</button>
     <button role="tab" data-view="metricas" aria-selected="false">Métricas</button>
@@ -248,6 +259,7 @@ const CONFIG = {
   SHEET_ID: "1MJ6lRXrJRnMrNeAXuvO-y2_8gIxdR0fooCZYUoqBRVk",
   HOJA_CONTACTOS: "Contactos",
   HOJA_VENTAS: "Ventas",
+  HOJA_OPORT: "Oportunidades",
   // Mismo Worker de Cloudflare que usa el dashboard (lee las capturas de LinkedIn con IA)
   PROXY_URL: "https://potenciaia-proxy.dileocande.workers.dev",
   PROXY_SECRET: "pASCHdB6WZOwoIRIHDwmxKweF-u2R1eLNK0p3fHP9JA",
@@ -300,6 +312,9 @@ const get = id => S.P.find(p => p.id === id);
 /* Columnas: se buscan por el título, así no importa el orden en la planilla */
 const C_DEF = [["id","id"],["empresa","empresa"],["persona","contacto"],["cargo","cargo"],["telefono","tel"],["mail","email"],["linkedin","li"],["etapa","etapa"],["origen","origen"],["canal","canal"],["veces","veces"],["ultimo","ult"],["proximo","prox"],["notas","notas"],["revisar","revisar"]];
 const V_DEF = [["id","id"],["fecha de venta","fecha"],["empresa","empresa"],["creditos","creditos"],["monto","vendido"],["cobro","cobro"],["fecha de cobro","fcobro"],["neto","neto"],["post","iibb"],["notas","notas"],["tipo","tipo"]];
+const O_HEAD = ["ID","Fecha","Persona","Cargo","Empresa","País","Fuente","Link","Señal","Uso sugerido","Puntaje","Por qué","Apertura","Estado"];
+const O_DEF = [["id","id"],["fecha","fecha"],["persona","persona"],["cargo","cargo"],["empresa","empresa"],["pais","pais"],["fuente","fuente"],["link","link"],["senal","senal"],["uso","uso"],["puntaje","puntaje"],["por que","porque"],["apertura","apertura"],["estado","estado"]];
+const O_TYPE = {id:"num",fecha:"date",puntaje:"num"};
 const C_TYPE = {id:"num",veces:"num",ult:"date",prox:"date",tel:"tel"};
 const V_TYPE = {id:"num",fecha:"date",fcobro:"date",creditos:"num",vendido:"num",neto:"num",iibb:"num",cobro:"sino"};
 function mapCols(head, defs){
@@ -331,8 +346,18 @@ const colLetter = i => { let s = ""; i++; while (i > 0){ const m = (i - 1) % 26;
 const quoteSheet = n => "'" + n.replace(/'/g,"''") + "'";
 
 /* ===================== GOOGLE SHEETS ===================== */
+function ensureToken(){
+  if (S.token && Date.now() < S.exp) return Promise.resolve();
+  if (!tokenClient) return Promise.reject({ code: 401 });
+  if (!S.tokWait){
+    S.tokWait = new Promise((ok, bad) => { S.tokOk = ok; S.tokBad = bad; setTimeout(() => bad({ code: 401 }), 60000); });
+    S.tokWait.catch(() => {}).finally(() => { S.tokWait = null; });
+    try{ tokenClient.requestAccessToken({ prompt: "" }); }catch(e){ S.tokBad({ code: 401 }); }
+  }
+  return S.tokWait;
+}
 async function api(path, opts = {}){
-  if (!S.token || Date.now() > S.exp) throw { code: 401 };
+  await ensureToken();
   const r = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${CONFIG.SHEET_ID}${path}`, {
     ...opts, headers: { Authorization: "Bearer " + S.token, "Content-Type": "application/json" }
   });
@@ -342,9 +367,19 @@ async function api(path, opts = {}){
 async function loadLive(silent){
   if (!silent) $("#view").innerHTML = `<div class="spin">Leyendo la planilla…</div>`;
   try{
-    const q = [CONFIG.HOJA_CONTACTOS, CONFIG.HOJA_VENTAS].map(n => "ranges=" + encodeURIComponent(quoteSheet(n))).join("&");
+    if (!S.opOk){
+      if ((await sheetIdOf(CONFIG.HOJA_OPORT)) == null){
+        await api(`:batchUpdate`, { method: "POST", body: JSON.stringify({ requests: [{ addSheet: { properties: { title: CONFIG.HOJA_OPORT } } }] }) });
+        await api(`/values/${encodeURIComponent(quoteSheet(CONFIG.HOJA_OPORT) + "!A1")}?valueInputOption=RAW`, { method: "PUT", body: JSON.stringify({ values: [O_HEAD] }) });
+        S.sheetIds = null;
+      }
+      S.opOk = true;
+    }
+    const q = [CONFIG.HOJA_CONTACTOS, CONFIG.HOJA_VENTAS, CONFIG.HOJA_OPORT].map(n => "ranges=" + encodeURIComponent(quoteSheet(n))).join("&");
     const res = await api(`/values:batchGet?${q}&valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER`);
-    const [c, v] = res.valueRanges.map(x => x.values || []);
+    const [c, v, o] = res.valueRanges.map(x => x.values || []);
+    S.oCols = mapCols((o && o[0]) || O_HEAD, O_DEF); S.O = parseRows((o || []).slice(1), S.oCols, O_TYPE);
+    S.O.forEach(x => { if (x.id == null) x.id = 100000 + x._row; });
     S.cCols = mapCols(c[0] || [], C_DEF); S.vCols = mapCols(v[0] || [], V_DEF);
     S.cWidth = (c[0] || []).length; S.vWidth = (v[0] || []).length;
     if (S.vCols.tipo == null && v[0]){
@@ -364,12 +399,31 @@ function handleErr(e){
   console.error(e); toast("No se pudo guardar. Revisá la conexión y tocá Actualizar.");
 }
 /* Guarda solo las celdas que cambian, para no pisar lo que otra persona (o Claude) haya cargado */
+const kCols = k => k === "c" ? S.cCols : k === "o" ? S.oCols : S.vCols;
+const kHoja = k => k === "c" ? CONFIG.HOJA_CONTACTOS : k === "o" ? CONFIG.HOJA_OPORT : CONFIG.HOJA_VENTAS;
+/* Otra persona (o el agente) pudo borrar o agregar filas: busca cada registro por su ID y corrige el número de fila */
+async function syncRows(kind, recs){
+  const ic = kCols(kind).id; if (ic == null) return true;
+  const L = colLetter(ic), r = await api(`/values/${encodeURIComponent(quoteSheet(kHoja(kind)) + "!" + L + ":" + L)}?valueRenderOption=UNFORMATTED_VALUE`);
+  const ids = (r.values || []).map(x => toNum(x[0]));
+  for (const rec of recs){
+    if (!rec._row || rec.id == null || rec.id >= 100000) continue;
+    if (ids[rec._row - 1] === rec.id) continue;
+    const i = ids.indexOf(rec.id); if (i < 1) return false;
+    rec._row = i + 1;
+  }
+  return true;
+}
 const saveFields = (kind, rec, changes) => saveMany(kind, [[rec, changes]]);
 async function saveMany(kind, list){
+  if (S.mode === "live"){
+    try{ if (!(await syncRows(kind, list.map(x => x[0])))){ toast("Ese registro cambió o se borró desde otro lado. Actualicé los datos: revisalo y probá de nuevo."); await loadLive(true); return; } }
+    catch(e){ handleErr(e); return; }
+  }
   list.forEach(([rec, ch]) => Object.assign(rec, ch));
   if (S.mode !== "live") return;
-  const cols = kind === "c" ? S.cCols : S.vCols, types = kind === "c" ? C_TYPE : V_TYPE;
-  const hoja = kind === "c" ? CONFIG.HOJA_CONTACTOS : CONFIG.HOJA_VENTAS;
+  const cols = kind === "c" ? S.cCols : kind === "o" ? S.oCols : S.vCols, types = kind === "c" ? C_TYPE : kind === "o" ? O_TYPE : V_TYPE;
+  const hoja = kind === "c" ? CONFIG.HOJA_CONTACTOS : kind === "o" ? CONFIG.HOJA_OPORT : CONFIG.HOJA_VENTAS;
   const data = list.flatMap(([rec, ch]) => rec._row ? Object.keys(ch).filter(f => cols[f] != null).map(f => ({
     range: `${quoteSheet(hoja)}!${colLetter(cols[f])}${rec._row}`, values: [[cellValue(ch[f], types[f])]]
   })) : []);
@@ -387,6 +441,7 @@ async function deleteRec(kind, rec){
   try{
     const hoja = kind === "c" ? CONFIG.HOJA_CONTACTOS : CONFIG.HOJA_VENTAS, sid = await sheetIdOf(hoja);
     if (sid == null || !rec._row) throw new Error("No encontré la fila en la planilla");
+    if (!(await syncRows(kind, [rec]))){ toast("Ese registro ya no está en la planilla. Actualicé los datos."); await loadLive(true); return false; }
     await api(`:batchUpdate`, { method: "POST", body: JSON.stringify({ requests: [{ deleteDimension: { range: { sheetId: sid, dimension: "ROWS", startIndex: rec._row - 1, endIndex: rec._row } } }] }) });
     await loadLive(true); return true;
   }catch(e){ handleErr(e); return false; }
@@ -433,10 +488,10 @@ function showLogin(msg){
 function gisReady(){
   try{
     tokenClient = google.accounts.oauth2.initTokenClient({ client_id: CONFIG.CLIENT_ID, scope: SCOPE, callback: r => {
-      if (r.error){ showLogin("No se pudo entrar: " + r.error); return; }
+      if (r.error){ if (S.tokWait) S.tokBad({ code: 401 }); else showLogin("No se pudo entrar: " + r.error); return; }
       S.token = r.access_token; S.exp = Date.now() + (r.expires_in - 60) * 1000;
       try{ sessionStorage.setItem("pv_tok", JSON.stringify({ t: S.token, e: S.exp })); }catch(_){}
-      loadLive();
+      if (S.tokWait) S.tokOk(); else loadLive();
     }});
     if (!S.token) showLogin();
   }catch(e){ console.error(e); startDemo("No se pudo cargar el inicio de sesión de Google. Muestro datos de ejemplo."); }
@@ -482,6 +537,12 @@ function startDemo(msg){
     {id:9,empresa:"Banco Sur",fecha:addDays(-30),creditos:5,vendido:null,cobro:false,fcobro:null,neto:null,iibb:null,notas:"",tipo:"Prueba"},
   ];
   S.V.forEach(v => { if (!v.tipo) v.tipo = "Venta"; });
+  S.O = [
+    {id:1,_row:0,fecha:today,persona:"Laura Méndez",cargo:"Directora de Personas",empresa:"Banco Galicia",pais:"Argentina",fuente:"Sales Navigator",link:"https://www.linkedin.com/",senal:"Asumió como Directora de Personas hace 3 semanas",uso:"Mapeo de talento y sucesión",puntaje:86,porque:"Empresa de más de 5.000 empleados, decide la compra y llegó hace poco: suele revisar el mapa de talento en los primeros meses.",apertura:"vi que asumiste como Directora de Personas en Galicia, ¡felicitaciones! Los primeros meses suelen ser el momento de armar el mapa de talento",estado:"Nueva"},
+    {id:2,_row:0,fecha:today,persona:"Diego Paredes",cargo:"Gerente de Talento",empresa:"Alicorp",pais:"Perú",fuente:"Búsqueda activa",link:"https://www.linkedin.com/jobs/",senal:"Publicaron una búsqueda de Gerente de Planta",uso:"Selección de líderes",puntaje:72,porque:"Están eligiendo un líder ahora mismo y él influye en la selección.",apertura:"vi que en Alicorp están buscando un Gerente de Planta",estado:"Nueva"},
+    {id:3,_row:0,fecha:today,persona:"Carla Ríos",cargo:"HRBP",empresa:"Grupo Bimbo",pais:"México",fuente:"Sales Navigator",link:"https://www.linkedin.com/",senal:"Publicó sobre su programa de alto potencial 2027",uso:"Programas de alto potencial",puntaje:64,porque:"Influye pero no decide; el tema que publicó encaja justo.",apertura:"leí tu publicación sobre el programa de alto potencial 2027",estado:"Nueva"},
+    {id:4,_row:0,fecha:addDays(-2),persona:"Martín Sosa",cargo:"Socio",empresa:"Talento Consultores",pais:"Argentina",fuente:"Sales Navigator",link:"",senal:"Consultora de selección que crece en Córdoba",uso:"Consultora",puntaje:58,porque:"Canal para multiplicar: puede sumar informes a sus ternas.",apertura:"vi que en Talento Consultores están sumando clientes en Córdoba",estado:"Descartada"},
+  ];
   showApp(); render();
 }
 
@@ -516,6 +577,8 @@ function planPasos(){
   });
 }
 const POT = "Por contactar";
+const canonEmpresa = e => { const k = norm(e); if (!k) return e; const m = S.P.find(p => norm(p.empresa) === k); return m ? m.empresa : e; };
+const yaExiste = (persona, empresa) => S.P.find(p => norm(p.contacto) && norm(p.contacto) === norm(persona));
 const esPotencial = p => !p.etapa || p.etapa === POT;
 const sinPaso = () => S.P.filter(p => ACTIVAS.includes(p.etapa) && !esPotencial(p) && !p.prox);
 const enSeguimiento = () => S.P.filter(p => ACTIVAS.includes(p.etapa) || p.etapa === "Compró" || !p.etapa);
@@ -524,17 +587,21 @@ const enSeguimiento = () => S.P.filter(p => ACTIVAS.includes(p.etapa) || p.etapa
 function row(p){ const e = estado(p); return `<li class="row" data-open="${p.id}"><div class="rmain"><div class="rn">${esc(p.empresa)}</div><div class="rs">${esc(p.contacto)} · ${esc(p.etapa || "Sin etapa")} · ${esc(proxPaso(p)) || ultTxt(p)}</div></div>${e ? `<span class="chip ${e.c}">${e.t}</span>` : ""}</li>`; }
 function panel(title, items, emptyTxt, hint = ""){ return `<section class="panel"><h2>${title} <span class="count">${items.length}</span></h2>${hint ? `<p class="hint">${hint}</p>` : ""}<ul class="list">${items.length ? items.map(row).join("") : `<li class="empty">${emptyTxt}</li>`}</ul></section>`; }
 
-function evChip(p){ const e = estado(p), pp = proxPaso(p), meet = /^Reuni[oó]n/i.test(pp) || p.etapa === "Reunión"; return `<button class="ev ${meet ? "meet" : e && (e.c === "late" || e.c === "today") ? e.c : ""}" data-open="${p.id}" data-tip="${esc(p.empresa + " · " + (pp || p.etapa || ""))}">${esc(p.empresa)}</button>`; }
-function evChipBig(p){ const e = estado(p), pp = proxPaso(p), meet = /^Reuni[oó]n/i.test(pp) || p.etapa === "Reunión"; return `<button class="ev ${meet ? "meet" : e && (e.c === "late" || e.c === "today") ? e.c : ""}" data-open="${p.id}" data-tip="${esc(p.empresa + " · " + (pp || p.etapa || ""))}">${esc(p.empresa)}<small>${esc(pp || p.etapa || "")}</small></button>`; }
+function evChip(p){ const e = estado(p), pp = proxPaso(p), meet = /^Reuni[oó]n/i.test(pp) || p.etapa === "Reunión"; return `<button class="ev ${meet ? "meet" : e && (e.c === "late" || e.c === "today") ? e.c : ""}" data-open="${p.id}" data-tip="${esc([p.contacto, p.empresa, pp || p.etapa].filter(Boolean).join(" · "))}">${esc(p.empresa)}</button>`; }
+const prioSort = (a, b) => PRIO.indexOf(a.etapa || POT) - PRIO.indexOf(b.etapa || POT) || (a.prox || 0) - (b.prox || 0);
+const paraHoy = () => { const act = enSeguimiento(); return [...act.filter(p => p.prox && diff(p.prox) === 0).sort(prioSort), ...act.filter(p => p.prox && diff(p.prox) < 0).sort(prioSort)].sort((a, b) => PRIO.indexOf(a.etapa || POT) - PRIO.indexOf(b.etapa || POT)); };
+function evChipBig(p){ const e = estado(p), pp = proxPaso(p), meet = /^Reuni[oó]n/i.test(pp) || p.etapa === "Reunión"; return `<button class="ev ${meet ? "meet" : e && (e.c === "late" || e.c === "today") ? e.c : ""}" data-open="${p.id}" data-tip="${esc([p.contacto, p.empresa, pp || p.etapa].filter(Boolean).join(" · "))}">${esc(p.empresa)}<small>${esc([p.contacto, pp || p.etapa].filter(Boolean).join(" · "))}</small></button>`; }
 function weekStrip(){
   const off = S.wk || 0, base = new Date(today.getTime() + off * 7 * DAY);
-  let html = "";
-  for (let i = 0; i < 7; i++){
-    const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i), k = iso(d);
-    let L = enSeguimiento().filter(p => p.prox && iso(p.prox) === k);
-    if (k === iso(today)) L = [...enSeguimiento().filter(p => p.prox && diff(p.prox) < 0).sort((a,b) => a.prox - b.prox), ...L];
+  let html = "", cols = 0;
+  for (let i = 0; i < 9 && cols < 5; i++){
+    const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i), k = iso(d), esHoy = k === iso(today);
+    let L = esHoy ? paraHoy() : enSeguimiento().filter(p => p.prox && iso(p.prox) === k).sort(prioSort);
     const we = d.getDay() === 0 || d.getDay() === 6;
-    html += `<div class="col${k === iso(today) ? " today" : ""}${we ? " we" : ""}"><div class="dh2"><span>${k === iso(today) ? "Hoy" : d.toLocaleDateString("es-AR",{weekday:"short"}).replace(".","")}</span><b>${d.getDate()}</b></div>${L.length ? L.map(evChipBig).join("") : `<span class="free">Libre</span>`}</div>`;
+    if (we && !L.length && !esHoy) continue;
+    cols++;
+    const tope = 6, extra = L.length - tope;
+    html += `<div class="col${esHoy ? " today" : ""}${we ? " we" : ""}"><div class="dh2"><span>${esHoy ? "Hoy" : d.toLocaleDateString("es-AR",{weekday:"short"}).replace(".","")}</span><b>${d.getDate()}</b></div>${L.length ? L.slice(0, extra > 0 ? tope : L.length).map(evChipBig).join("") + (extra > 0 ? `<button class="ev more" data-act="${esHoy ? "lista-hoy" : "dia"}" data-dia="${k}">+${extra} más · ver todos</button>` : "") : `<span class="free">Libre</span>`}</div>`;
   }
   return html;
 }
@@ -562,6 +629,7 @@ function vHoy(){
   <div class="legend" style="margin:0 0 10px"><span><i style="background:var(--brand)"></i>Reunión</span><span><i style="background:var(--brand-soft);outline:1px solid var(--brand-line)"></i>Seguimiento</span><span><i style="background:var(--late-soft);outline:1px solid var(--late)"></i>Atrasado</span><span><i style="background:var(--today-soft);outline:1px solid var(--today)"></i>Hoy</span></div>
   <div class="wk">${weekStrip()}</div>
   <div class="pend">
+    <button data-view="oportunidades"><b>${opNuevas().length}</b><span>Oportunidades nuevas del agente</span>${opNuevas().length ? `<em>Revisarlas →</em>` : ""}</button>
     <button data-act="lista-sin"><b>${sin.length}</b><span>Sin próximo paso</span>${sin.length ? `<em>Armar próximos pasos →</em>` : ""}</button>
     <button data-act="lista-rev"><b>${rev.length}</b><span>Datos para completar</span>${rev.length ? `<em>Ver cuáles →</em>` : ""}</button>
     <button data-act="linkedin"><b>LinkedIn</b><span>Sumar contactos desde una captura</span><em>Subir captura →</em></button>
@@ -595,6 +663,19 @@ function vAgenda(){
   <div class="callist">${list || `<p class="empty">No hay nada agendado este mes.</p>`}</div>`;
 }
 function ultEnvio(p){ const l = sentLines(p)[0]; return l ? l.slice(0, l.indexOf(":")) : ""; }
+const opNuevas = () => (S.O || []).filter(o => !o.estado || norm(o.estado).startsWith("nueva")).sort((a, b) => (b.puntaje || 0) - (a.puntaje || 0));
+function vOportunidades(){
+  const L = opNuevas(), hechas = (S.O || []).filter(o => !L.includes(o)).sort((a, b) => (b.fecha || 0) - (a.fecha || 0));
+  const card = o => { const pj = o.puntaje || 0, cls = pj >= 70 ? "hi" : pj >= 50 ? "mid" : "";
+    return `<article class="op"><div class="head"><div class="score ${cls}" title="Puntaje de propensión">${o.puntaje ?? "—"}<small>/100</small></div><div style="min-width:0"><div class="rn" style="font-size:16px">${esc(o.persona)}</div><div class="rs" style="white-space:normal">${esc([o.cargo, o.empresa, o.pais].filter(Boolean).join(" · "))}</div><div class="btns" style="margin-top:6px">${o.uso ? `<span class="chip acc">${esc(o.uso)}</span>` : ""}${o.fuente ? `<span class="chip">${esc(o.fuente)}</span>` : ""}${o.fecha ? `<span class="chip">${fd(o.fecha)}</span>` : ""}</div></div></div>
+      <div><div class="lbl">Señal</div><div>${esc(o.senal)}</div></div>
+      ${o.porque ? `<div><div class="lbl">Por qué ahora</div><div class="rs" style="white-space:normal">${esc(o.porque)}</div></div>` : ""}
+      ${o.apertura ? `<div><div class="lbl">Cómo arranca el mensaje</div><div class="ap">“Hola ${esc(first(o.persona))}, ${esc(String(o.apertura).replace(/[.\s]+$/, ""))}…”</div></div>` : ""}
+      <div class="btns"><button class="btn primary" data-act="op-ok" data-oid="${o.id}">Pasar a Outbound</button>${o.link ? `<a class="btn" href="${esc(o.link)}" target="_blank" rel="noopener">Ver fuente</a>` : ""}<button class="btn danger" data-act="op-no" data-oid="${o.id}" style="margin-left:auto">Descartar</button></div></article>`; };
+  return `<h1>Oportunidades</h1><p class="sub">Lo que encontró el agente, ordenado por puntaje. Pasá a Outbound las que te interesen y descartá el resto.</p>
+  ${L.length ? `<div class="opgrid">${L.map(card).join("")}</div>` : `<div class="panel"><h2>No hay oportunidades nuevas</h2><p class="hint">El agente deja acá hasta 5 por día, cada mañana. Cuando las revises, desaparecen de esta lista.</p></div>`}
+  ${hechas.length ? `<details class="data" style="margin-top:24px"><summary>Ver las ya revisadas (${hechas.length})</summary><div class="panel tablewrap" style="margin-top:10px"><table><thead><tr><th>Fecha</th><th>Persona</th><th>Empresa</th><th>Uso</th><th class="n">Puntaje</th><th>Estado</th></tr></thead><tbody>${hechas.map(o => `<tr><td>${fd(o.fecha)}</td><td>${esc(o.persona)}</td><td>${esc(o.empresa)}</td><td>${esc(o.uso)}</td><td class="n">${o.puntaje ?? "—"}</td><td><span class="chip ${/outbound/i.test(o.estado || "") ? "ok" : ""}">${esc(o.estado)}</span></td></tr>`).join("")}</tbody></table></div></details>` : ""}`;
+}
 function vPotenciales(){
   const q = norm(S.qpot || ""), all = S.P.filter(enSecuencia), sel = S.potSel || (S.potSel = new Set());
   const L = all.filter(p => !q || norm([p.empresa, p.contacto, p.cargo, p.origen, p.notas].join(" ")).includes(q))
@@ -703,12 +784,28 @@ function vMetricas(){
   const embudo = ETAPAS.map(k => ({ k, v: S.P.filter(p => p.etapa === k).length }));
   const cuenta = f => { const m = {}; S.P.forEach(p => { const k = p[f] || "Sin dato"; m[k] = (m[k] || 0) + 1; }); return Object.entries(m).map(([k,v]) => ({k,v})).sort((a,b) => b.v - a.v).slice(0, 7); };
   const pct = v => total ? Math.round(v / total * 100) + "% del total" : "";
+  const enMes = d => d && d.getFullYear() === today.getFullYear() && d.getMonth() === today.getMonth();
+  const lineasMes = re => S.P.reduce((n, p) => n + String(p.notas || "").split(/\n+/).filter(l => re.test(l) && enMes(fechaNota(l))).length, 0);
+  const AVANZ = ["Presentado","Reunión","Prueba gratis","Compró"];
+  const contactados = S.P.filter(p => !esPotencial(p) || seqEnviados(p) > 0), respondieron = contactados.filter(p => AVANZ.includes(p.etapa) || /Respondi[oó]/i.test(p.notas || ""));
+  const tResp = contactados.length >= 5 ? Math.round(respondieron.length / contactados.length * 100) : null;
+  const trabajadas = S.P.filter(p => enMes(p.ult)).length, reunMes = lineasMes(/Agendamos reuni[oó]n/i);
+  const pruebasMes = S.V.filter(v => isPrueba(v) && enMes(v.fecha)).length, cliMes = new Set(ventasReales().filter(v => enMes(v.fecha)).map(v => norm(v.empresa))).size;
+  const meta = (v, txt, ok) => `<div class="stat" style="border:0;padding:0"><b style="color:var(${ok ? "--ok" : "--fg"})">${v}</b><span>${txt}</span></div>`;
   return `<h1>Métricas</h1><p class="sub">Cómo viene la venta, con lo que hay cargado en la planilla.</p>
+  <section class="panel" style="margin-bottom:20px"><h2>Este mes, contra las metas del plan</h2><p class="hint">${capWord(today.toLocaleDateString("es-AR",{month:"long",year:"numeric"}))}. Las metas son orientativas.</p>
+    <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:14px 0 0">
+      ${meta(trabajadas, "Contactos trabajados · meta 60 a 80", trabajadas >= 60)}
+      ${meta(tResp == null ? "—" : tResp + "%", tResp == null ? "Tasa de respuesta · faltan datos" : `Tasa de respuesta (${respondieron.length} de ${contactados.length}) · meta 15%`, tResp != null && tResp >= 15)}
+      ${meta(reunMes, "Reuniones agendadas · meta 4 a 8", reunMes >= 4)}
+      ${meta(pruebasMes, "Pruebas iniciadas · meta 2 a 4", pruebasMes >= 2)}
+      ${meta(cliMes, "Clientes nuevos · meta 1 a 2", cliMes >= 1)}
+    </div></section>
   <div class="stats six">
-    <div class="stat"><b>${total}</b><span>Empresas en la base</span></div>
+    <div class="stat"><b>${total}</b><span>Personas en la base</span></div>
     <div class="stat"><b>${prueba}</b><span>Probando gratis</span></div>
     <div class="stat ok"><b>${clientes}</b><span>Clientes</span></div>
-    <div class="stat"><b>${tasa == null ? "—" : tasa + "%"}</b><span>Tasa de cierre</span></div>
+    <div class="stat"><b>${cerradas < 5 ? "—" : tasa + "%"}</b><span>${cerradas < 5 ? "Tasa de cierre · faltan datos" : "Tasa de cierre"}</span></div>
     <div class="stat"><b>${cred}</b><span>Créditos vendidos</span></div>
     <div class="stat today"><b>${moneyShort(pend)}</b><span>Pendiente de cobro</span></div>
   </div>
@@ -743,6 +840,14 @@ function apertura(p){
   if (/(tu|mi) publicación/i.test(p.notas || "")) return `Gracias por interactuar con mi publicación${pub ? " sobre " + pub.trim() : ""}.`;
   return emp ? `Te escribo porque estás en ${emp} y creo que esto te puede servir.` : "Te escribo porque creo que esto te puede servir.";
 }
+const USOS = {
+  "Mapeo de talento y sucesión": "En tu caso puede servir para armar el mapa de talento 2027 con evidencia, no solo con la opinión de cada jefe.",
+  "Promociones y movilidad interna": "En tu caso puede servir para confirmar, antes de un ascenso, que la persona está lista para la complejidad del nuevo rol.",
+  "Selección de líderes": "En tu caso puede servir para comparar a los finalistas por lo que pueden crecer, no por cómo les fue en la entrevista.",
+  "Programas de alto potencial": "En tu caso puede servir para elegir a quién invertir en desarrollo con un criterio que puedas explicar.",
+  "Consultora": "Para una consultora, sirve para sumar un informe de potencial a las ternas y diferenciar el servicio.",
+};
+function usoDe(p){ const m = String(p.notas || "").match(/Uso sugerido:\s*([^·\n]+)/i); if (!m) return ""; const k = norm(m[1]); return Object.keys(USOS).find(u => norm(u) === k) || Object.keys(USOS).find(u => norm(u).startsWith(k.split(" ")[0])) || ""; }
 const SEQ = [
   p => `Hola ${first(p.contacto)},
 
@@ -750,7 +855,7 @@ ${apertura(p)}
 
 Desarrollé potencIA, una evaluación de potencial con IA. La persona habla libremente unos minutos sobre un tema, y la IA analiza cómo organiza su pensamiento: en qué nivel de complejidad opera hoy, si alcanza para el rol y cuándo va a estar lista para el siguiente. Ya lo probaron Arca Continental, Grupo Cenoa, Provincia NET e IRSA.
 Te comparto la pagina web: https://potenciahrtech.com/web/
-
+${usoDe(p) ? "\n" + USOS[usoDe(p)] + "\n" : ""}
 ¿Te sirve que te muestre en 20 minutos cómo se ve un informe?
 
 Mariela Skef
@@ -819,7 +924,7 @@ const MSG = {
 const OUT = [
   ["norespondio","No respondió","Te lo recuerdo en 3 días", null, 3],
   ["lopiensa","Respondió, lo piensa","Te lo recuerdo en 7 días", null, 7],
-  ["presente","Le presenté PotenciaIA","Pasa a Presentado", "Presentado", 5],
+  ["presente","Le presenté potencIA","Pasa a Presentado", "Presentado", 5],
   ["reunion","Agendamos reunión","Pasa a Reunión", "Reunión", 2],
   ["prueba","Le di la prueba gratis","Pasa a Prueba gratis", "Prueba gratis", 7],
   ["compro","Compró","Pasa a Compró y cargás la venta", "Compró", 30],
@@ -836,7 +941,7 @@ function drawer(p){
     ${p.revisar ? `<div class="sec warn"><h4>Para revisar</h4><div>${esc(p.revisar)}</div></div>` : ""}
     <dl class="facts"><dt>Teléfono</dt><dd>${p.tel ? "+" + esc(p.tel) : "—"}</dd><dt>Mail</dt><dd>${esc(p.email) || "—"}</dd><dt>Canal</dt><dd>${esc(p.canal) || "—"}</dd><dt>Origen</dt><dd>${esc(p.origen) || "—"}</dd><dt>Contactos</dt><dd>${p.veces || 0} · ${ultTxt(p)}</dd></dl>
     <div class="btns"><button class="btn sm" data-act="editar">Editar datos</button><button class="btn sm danger" data-act="borrar" data-kind="c" data-bid="${p.id}" style="margin-left:auto">Borrar contacto</button></div>
-    <div class="sec"><h4>Mensaje sugerido</h4>${enSecuencia(p) ? `<div class="btns">${[0,1,2].map(i => `<button class="btn sm ${i === seqIdx(p) ? "primary" : ""}" data-act="seq" data-i="${i}">Mensaje ${i + 1}${i < seqEnviados(p) ? " ✓" : ""}</button>`).join("")}</div><p class="hint" style="margin:0">${SEQ_INFO[seqIdx(p)]}${seqEnviados(p) ? ` · ya enviaste ${seqEnviados(p)} de 3` : ""}</p>` : ""}<textarea id="msg" style="min-height:${enSecuencia(p) ? 380 : 112}px">${esc(msg)}</textarea>
+    <div class="sec"><h4>Mensaje sugerido</h4>${enSecuencia(p) ? `<div class="btns">${[0,1,2].map(i => `<button class="btn sm ${i === seqIdx(p) ? "primary" : ""}" data-act="seq" data-i="${i}">Mensaje ${i + 1}${i < seqEnviados(p) ? " ✓" : ""}</button>`).join("")}</div><p class="hint" style="margin:0">${SEQ_INFO[seqIdx(p)]}${seqEnviados(p) ? ` · ya enviaste ${seqEnviados(p)} de 3` : ""}</p>` : ""}${enSecuencia(p) ? `<label>Para qué le serviría (cambia el mensaje 1)<select id="uso"><option value="">Sin definir</option>${Object.keys(USOS).map(u => `<option ${u === usoDe(p) ? "selected" : ""}>${u}</option>`).join("")}</select></label>` : ""}<textarea id="msg" style="min-height:${enSecuencia(p) ? 380 : 112}px">${esc(msg)}</textarea>
       <div class="btns"><button class="btn" data-act="wa" ${p.tel ? "" : 'aria-disabled="true" title="Falta el teléfono"'}>WhatsApp</button><button class="btn" data-act="mail" ${p.email ? "" : 'aria-disabled="true" title="Falta el mail"'}>Mail</button><button class="btn" data-act="li-chat" title="${p.li ? "Abre su perfil" : "Busca su perfil en LinkedIn"}">Escribir por LinkedIn</button><button class="btn ghost" data-act="copy">Copiar texto</button></div>${enSecuencia(p) ? `<div class="btns"><button class="btn primary" data-act="seq-ok">Ya envié el mensaje ${seqIdx(p) + 1}</button><span class="hint" style="margin:0">${seqIdx(p) < 2 ? `Te agendo el mensaje ${seqIdx(p) + 2} para el ${fd(seqProx(seqIdx(p)))}` : "Es el último de la secuencia"}</span></div>` : ""}</div>
     <div class="sec"><h4>¿Qué pasó? <span style="text-transform:none;letter-spacing:0;font-weight:500">(un toque y se guarda)</span></h4><div class="outcomes">${OUT.map(o => `<button class="btn" data-out="${o[0]}">${o[1]}<small>${o[2]}</small></button>`).join("")}</div></div>
     <div class="sec"><h4>Actualizar a mano</h4>
@@ -920,7 +1025,7 @@ async function agregarLI(){
     if (n === 4){ day = nextBiz(day); n = 0; } n++;
     const t0 = String(r.tipo || ""), deElla = /tu publicación/i.test(t0);
     const verbo = /vio tu perfil/i.test(t0) ? "Vio tu perfil" : deElla ? `${capWord(t0.replace(/tu publicación/i, "").trim())} tu publicación${LI.post ? " sobre " + LI.post : ""}` : (r.que_hizo || "Actividad en LinkedIn");
-    return { empresa: r.empresa || "(completar)", contacto: r.nombre, cargo: r.cargo || "", tel: "", email: "", li: "", etapa: POT, origen: "LinkedIn", canal: "LinkedIn", veces: 0, ult: null, prox: null,
+    return { empresa: r.empresa ? canonEmpresa(r.empresa) : "(completar)", contacto: r.nombre, cargo: r.cargo || "", tel: "", email: "", li: "", etapa: POT, origen: "LinkedIn", canal: "LinkedIn", veces: 0, ult: null, prox: null,
       notas: (r.gancho ? `${fd(today)}: Para escribirle: ${r.gancho}\n` : "") + `${fd(today)}: ${verbo}${r.comentario ? `: “${r.comentario}”` : ""}`, revisar: [!r.empresa && "Completar la empresa.", !r.cargo && "Completar el cargo."].filter(Boolean).join(" ") };
   });
   const btn = document.querySelector('[data-act="li-add"]'); if (btn) btn.setAttribute("aria-disabled", "true");
@@ -958,7 +1063,8 @@ function bindVenta(){ const t = $("#v-tipo"); if (t) t.onchange = () => { const 
 /* ===================== RENDER Y EVENTOS ===================== */
 function render(){
   const v = S.view;
-  $("#view").innerHTML = v === "hoy" ? vHoy() : v === "agenda" ? vAgenda() : v === "potenciales" ? vPotenciales() : v === "ventas" ? vVentas() : vMetricas();
+  $("#view").innerHTML = v === "hoy" ? vHoy() : v === "agenda" ? vAgenda() : v === "oportunidades" ? vOportunidades() : v === "potenciales" ? vPotenciales() : v === "ventas" ? vVentas() : vMetricas();
+  const nOp = opNuevas().length, oc = $("#opCount"); if (oc){ oc.hidden = !nOp; oc.textContent = nOp; }
   document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.view === v));
   const m = $("#mes"); if (m) m.onchange = () => { S.mes = m.value; render(); };
   document.querySelectorAll("input.pot-sel").forEach(cb => cb.onchange = () => { const sel = S.potSel || (S.potSel = new Set()); cb.checked ? sel.add(+cb.dataset.pid) : sel.delete(+cb.dataset.pid); render(); });
@@ -981,6 +1087,7 @@ function openP(id){
   S.openId = id; const p = get(id); if (!p) return;
   const keepModal = [...document.querySelectorAll("#layer .modal, #layer .scrim[style]")];
   $("#layer").innerHTML = drawer(p); keepModal.forEach(el => $("#layer").appendChild(el));
+  const us = $("#uso"); if (us) us.onchange = async () => { await saveFields("c", p, { notas: logLine(p, "Uso sugerido: " + (us.value || "sin definir")) }); refresh(us.value ? "Ajusté el mensaje a ese uso" : "Saqué el uso del mensaje"); };
 }
 const logLine = (p, t) => `${fd(today)}: ${t}` + (p.notas ? "\n" + p.notas : "");
 function refresh(msg){ render(); if (S.openId && get(S.openId)) openP(S.openId); if (msg) toast(msg); }
@@ -1025,10 +1132,13 @@ document.addEventListener("click", async ev => {
     const o = OUT.find(x => x[0] === t.dataset.out); if (!o) return;
     if (o[0] === "otro"){ $("#layer").insertAdjacentHTML("beforeend", modalOtro(p)); const c = $("#o-cuando"); c.onchange = () => { $("#o-flab").hidden = c.value !== "fecha"; }; $("#o-txt").focus(); return; }
     if (o[0] === "reunion"){ $("#layer").insertAdjacentHTML("beforeend", modalReunion(p)); return; }
+    if (S.busy) return; S.busy = true;
+    const antes = { ult: p.ult, veces: p.veces, prox: p.prox, notas: p.notas, etapa: p.etapa };
     const ch = { ult: today, veces: (p.veces || 0) + 1, prox: o[4] == null ? null : addDays(o[4]), notas: logLine(p, o[1]) };
     if (o[3]) ch.etapa = o[3];
-    await saveFields("c", p, ch);
-    refresh(o[4] == null ? "Guardado" : `Guardado. Te lo recuerdo el ${fd(ch.prox)}`);
+    try{ await saveFields("c", p, ch); } finally { S.busy = false; }
+    refresh();
+    toastAct(`${o[1]}${o[3] && o[3] !== antes.etapa ? ` · pasó a ${o[3]}` : ""}${o[4] == null ? "" : ` · te lo recuerdo el ${fd(ch.prox)}`}`, "Deshacer", async () => { closeModal(); await saveFields("c", p, antes); refresh("Listo, lo dejé como estaba"); });
     if (o[0] === "compro"){ $("#layer").insertAdjacentHTML("beforeend", modalVenta({ empresa: p.empresa, fecha: today, creditos: "", vendido: "", cobro: false, tipo: "Venta" })); bindVenta(); }
     if (o[0] === "prueba"){ $("#layer").insertAdjacentHTML("beforeend", modalVenta({ empresa: p.empresa, fecha: today, creditos: "", vendido: null, cobro: false, tipo: "Prueba" })); bindVenta(); }
     return;
@@ -1052,6 +1162,18 @@ document.addEventListener("click", async ev => {
     if (!Object.keys(ch).length && !logs.length){ toast("No hay cambios para guardar"); return; }
     if (logs.length) ch.notas = logs.reverse().map(l => `${fd(today)}: ${l}`).join("\n") + (p.notas ? "\n" + p.notas : "");
     await saveFields("c", p, ch); refresh("Cambios guardados"); return;
+  }
+  if (a === "op-ok" || a === "op-no"){
+    const o = (S.O || []).find(x => x.id === +t.dataset.oid); if (!o) return;
+    if (a === "op-no"){ await saveMany("o", [[o, { estado: "Descartada" }]]); render(); toast(`Descartada: ${o.persona}`); return; }
+    t.setAttribute("aria-disabled", "true"); t.textContent = "Pasando…";
+    const ya = matchNombre(o.persona, S.P);
+    if (ya){ await saveMany("o", [[o, { estado: "Ya estaba en el tablero" }]]); render(); toast(`${o.persona} ya estaba en el tablero (${ya.etapa})`); return; }
+    const ap = String(o.apertura || "").replace(/[.\s]+$/, "");
+    const rec = { empresa: o.empresa ? canonEmpresa(o.empresa) : "(completar)", contacto: o.persona, cargo: o.cargo || "", tel: "", email: "", li: /linkedin\.com/i.test(o.link || "") ? o.link : "", etapa: POT, origen: /sales|linkedin/i.test(o.fuente || "") ? "LinkedIn" : "Otro", canal: "LinkedIn", veces: 0, ult: null, prox: today,
+      notas: [ap && `${fd(today)}: Para escribirle: ${ap}`, `${fd(today)}: Próximo paso: Primer contacto`, `${fd(today)}: Señal: ${o.senal || "—"}${o.uso ? ` · Uso sugerido: ${o.uso}` : ""}${o.link ? ` · Fuente: ${o.link}` : ""}`].filter(Boolean).join("\n"), revisar: o.empresa ? "" : "Completar la empresa." };
+    if (await appendRows([rec])){ const o2 = (S.O || []).find(x => x._row && x._row === o._row) || o; await saveMany("o", [[o2, { estado: "En Outbound" }]]); render(); toast(`${o.persona} pasó a Outbound y a tu lista de hoy`); }
+    return;
   }
   if (a === "pegar-nombres"){ $("#layer").insertAdjacentHTML("beforeend", modalPegar()); $("#pg-txt").focus(); return; }
   if (a === "bulk-sent"){
@@ -1093,7 +1215,15 @@ document.addEventListener("click", async ev => {
   if (a === "li-add"){ agregarLI(); return; }
   if (a === "lista-sin"){ closeModal(); const sin = sinPaso(); $("#layer").insertAdjacentHTML("beforeend", modalLista("Sin próximo paso", sin, sin.length ? `<p class="hint" style="margin:0">Empresas activas sin fecha. Con un clic les armo fecha y qué hacer a todas.</p><p style="margin:0"><button class="btn primary sm" data-act="plan">Armar próximos pasos</button></p>` : "")); return; }
   if (a === "lista-rev"){ $("#layer").insertAdjacentHTML("beforeend", modalLista("Datos para completar", S.P.filter(p => p.revisar), `<p class="hint" style="margin:0">Abrí cada una, tocá “Editar datos” y corregí lo que falta.</p>`)); return; }
-  if (a === "lista-hoy"){ const act = enSeguimiento(); const L = [...act.filter(p => p.prox && diff(p.prox) < 0).sort((a,b) => a.prox - b.prox), ...act.filter(p => p.prox && diff(p.prox) === 0)]; $("#layer").insertAdjacentHTML("beforeend", modalLista("Para hacer hoy", L, L.length ? `<p class="hint" style="margin:0">Primero los atrasados (en rojo). Tocá cada empresa para ver el mensaje y los botones.</p>` : "")); return; }
+  if (a === "lista-hoy"){ const L = paraHoy(), atr = L.filter(p => diff(p.prox) < 0).length; $("#layer").insertAdjacentHTML("beforeend", modalLista("Para hacer hoy", L, L.length ? `<p class="hint" style="margin:0">Ordenados por importancia: primero reuniones y pruebas gratis, después presentaciones y, al final, primeros contactos.</p>${atr > 5 ? `<p style="margin:0"><button class="btn sm" data-act="reprogramar">Repartir los ${atr} atrasados en los próximos días</button></p>` : ""}` : "")); return; }
+  if (a === "reprogramar"){
+    const L = enSeguimiento().filter(p => p.prox && diff(p.prox) < 0).sort(prioSort); if (!L.length) return;
+    const undo = L.map(p => [p, { prox: p.prox }]); let day = new Date(today), n = paraHoy().filter(p => diff(p.prox) === 0).length;
+    const items = L.map(p => { if (n >= 5){ day = nextBiz(day); n = 0; } n++; return [p, { prox: new Date(day) }]; });
+    t.setAttribute("aria-disabled", "true"); await saveMany("c", items); closeModal(); refresh();
+    toastAct(`Repartí ${L.length} atrasados, 5 por día, empezando por los más importantes`, "Deshacer", async () => { await saveMany("c", undo); refresh("Listo, los dejé como estaban"); });
+    return;
+  }
   if (a === "lista-prueba"){ $("#layer").insertAdjacentHTML("beforeend", modalLista("Probando gratis", S.P.filter(p => p.etapa === "Prueba gratis"))); return; }
   if (a === "wkprev"){ S.wk = Math.max(0, (S.wk || 0) - 1); render(); return; }
   if (a === "wknext"){ S.wk = (S.wk || 0) + 1; render(); return; }
@@ -1126,7 +1256,7 @@ document.addEventListener("submit", async ev => {
   }
   if (f.id === "freunion"){
     const p = get(+f.dataset.id), day = $("#r-dia").value, hora = $("#r-hora").value || "10:00", d = fromIso(day);
-    if (ev.submitter && ev.submitter.dataset.cal) window.open(outlookEvent(`Reunión PotenciaIA – ${p.empresa}`, day, hora, fichaTxt(p, "")), "_blank", "noopener");
+    if (ev.submitter && ev.submitter.dataset.cal) window.open(outlookEvent(`Reunión potencIA – ${p.empresa}`, day, hora, fichaTxt(p, "")), "_blank", "noopener");
     await saveFields("c", p, { etapa: "Reunión", prox: d, ult: today, veces: (p.veces || 0) + 1, notas: logLine(p, `Agendamos reunión para el ${fd(d)} a las ${hora}. Próximo paso: Reunión el ${fd(d)} ${hora}`) });
     closeModal(); refresh(`Reunión guardada para el ${fd(d)}`);
   }
@@ -1153,12 +1283,15 @@ document.addEventListener("submit", async ev => {
   }
   if (f.id === "fpot"){
     const nota = $("#pt-not").value.trim(); S.lastOri = $("#pt-ori").value;
-    const rec = { empresa: $("#pt-emp").value.trim(), contacto: $("#pt-con").value.trim(), cargo: $("#pt-car").value.trim(), tel: "", email: "", li: $("#pt-li").value.trim(), etapa: POT, origen: S.lastOri, canal: "", veces: 0, ult: null, prox: null, notas: `${fd(today)}: Agregado a outbound` + (nota ? `\n${fd(today)}: ${nota}` : ""), revisar: "" };
+    const dup = $("#pt-con").value.trim() && yaExiste($("#pt-con").value.trim());
+    if (dup){ toast(`${dup.contacto} ya está en el tablero (${dup.empresa}, ${dup.etapa === POT ? "Outbound" : dup.etapa})`); btn.removeAttribute("aria-disabled"); return; }
+    const rec = { empresa: canonEmpresa($("#pt-emp").value.trim()), contacto: $("#pt-con").value.trim(), cargo: $("#pt-car").value.trim(), tel: "", email: "", li: $("#pt-li").value.trim(), etapa: POT, origen: S.lastOri, canal: "", veces: 0, ult: null, prox: null, notas: `${fd(today)}: Agregado a outbound` + (nota ? `\n${fd(today)}: ${nota}` : ""), revisar: "" };
     if (await appendRows([rec])){ render(); toast(`${rec.empresa} agregada a Outbound`); const e = $("#pt-emp"); if (e) e.focus(); }
     return;
   }
   if (f.id === "fcontacto"){
-    const data = { empresa: $("#n-emp").value.trim(), contacto: $("#n-con").value.trim(), cargo: $("#n-car").value.trim(), tel: toTel($("#n-tel").value), email: $("#n-mail").value.trim(), li: $("#n-li").value.trim(), origen: $("#n-ori").value, canal: $("#n-can").value };
+    if (!f.dataset.id){ const dup = yaExiste($("#n-con").value.trim()); if (dup){ toast(`${dup.contacto} ya está en el tablero (${dup.empresa}, ${dup.etapa === POT ? "Outbound" : dup.etapa})`); btn.removeAttribute("aria-disabled"); return; } }
+    const data = { empresa: f.dataset.id ? $("#n-emp").value.trim() : canonEmpresa($("#n-emp").value.trim()), contacto: $("#n-con").value.trim(), cargo: $("#n-car").value.trim(), tel: toTel($("#n-tel").value), email: $("#n-mail").value.trim(), li: $("#n-li").value.trim(), origen: $("#n-ori").value, canal: $("#n-can").value };
     if (f.dataset.id){ const ok = $("#n-ok"); if (ok && ok.checked) data.revisar = "";
       const q0 = get(+f.dataset.id), et = $("#n-et").value; if (et !== (q0.etapa || POT)){ data.etapa = et; data.notas = logLine(q0, `Pasó a ${et}`); if (et === "Contactado" && !seqEnviados(q0)){ data.notas = [`${fd(today)}: Próximo paso: Mandar el mensaje 2 (en el mismo hilo)`, `${fd(today)}: Mensaje 1 enviado`, data.notas].join("\n"); data.ult = today; data.veces = (q0.veces || 0) + 1; data.prox = seqProx(0); } else if (et !== POT && !q0.prox && et !== "Perdido") data.prox = nextBiz(today); } await saveFields("c", get(+f.dataset.id), data); closeModal(); refresh("Datos guardados"); }
     else {
@@ -1180,7 +1313,7 @@ document.addEventListener("mousemove", e => {
   tip.style.left = Math.min(window.innerWidth - r.width - 8, e.clientX + 14) + "px";
   tip.style.top = Math.max(8, e.clientY - r.height - 12) + "px";
 });
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && S.mode === "live" && S.token && !document.querySelector("#layer .modal")) loadLive(true); });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && S.mode === "live" && S.token && Date.now() < S.exp && !document.querySelector("#layer .modal") && !document.querySelector("#layer .drawer")) loadLive(true); });
 
 /* ===================== ARRANQUE ===================== */
 if (!CONFIG.CLIENT_ID || CONFIG.CLIENT_ID.includes("PEGAR")) startDemo();

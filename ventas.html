@@ -1172,7 +1172,7 @@ document.addEventListener("click", async ev => {
     const ap = String(o.apertura || "").replace(/[.\s]+$/, "");
     const rec = { empresa: o.empresa ? canonEmpresa(o.empresa) : "(completar)", contacto: o.persona, cargo: o.cargo || "", tel: "", email: "", li: /linkedin\.com/i.test(o.link || "") ? o.link : "", etapa: POT, origen: /sales|linkedin/i.test(o.fuente || "") ? "LinkedIn" : "Otro", canal: "LinkedIn", veces: 0, ult: null, prox: today,
       notas: [ap && `${fd(today)}: Para escribirle: ${ap}`, `${fd(today)}: Próximo paso: Primer contacto`, `${fd(today)}: Señal: ${o.senal || "—"}${o.uso ? ` · Uso sugerido: ${o.uso}` : ""}${o.link ? ` · Fuente: ${o.link}` : ""}`].filter(Boolean).join("\n"), revisar: o.empresa ? "" : "Completar la empresa." };
-    if (await appendRows([rec])){ const o2 = (S.O || []).find(x => x._row && x._row === o._row) || o; await saveMany("o", [[o2, { estado: "En Outbound" }]]); render(); toast(`${o.persona} pasó a Outbound y a tu lista de hoy`); }
+    if (await appendRows([rec])){ const o2 = (S.O || []).find(x => x._row && x._row === o._row) || o; await saveMany("o", [[o2, { estado: "En Outbound" }]]); render(); const nuevo = S.P.find(x => x.contacto === rec.contacto && x.empresa === rec.empresa); if (nuevo) openP(nuevo.id); toast(`${o.persona} pasó a Outbound. Acá tenés su mensaje listo`); }
     return;
   }
   if (a === "pegar-nombres"){ $("#layer").insertAdjacentHTML("beforeend", modalPegar()); $("#pg-txt").focus(); return; }

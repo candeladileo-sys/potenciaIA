@@ -673,13 +673,24 @@ const chInvitada = p => ({ prox: habil(addDays(3)), notas: `${fd(today)}: Próxi
 const chAcepto = p => ({ prox: today, notas: `${fd(today)}: Próximo paso: Mandarle el mensaje 1\n${fd(today)}: Aceptó la invitación de LinkedIn` + (p.notas ? "\n" + p.notas : "") });
 /* El agente anota en "Oportunidades" quién aceptó la invitación; acá se pasa a la ficha de esa persona */
 async function aplicarAceptaciones(){
-  if (S.accBusy) return; const L = (S.O || []).filter(o => /^acept[oó] invitaci/i.test(o.estado || "")); if (!L.length) return;
+  if (S.accBusy) return; const L = (S.O || []).filter(o => /^acept[oó](,| invitaci)/i.test(o.estado || "") && String(o.persona || "").trim()); if (!L.length) return;
   S.accBusy = true;
   try{
-    const cand = S.P.filter(p => enSecuencia(p) && !seqEnviados(p) && liEstado(p) !== "aceptada"), cs = [], os = [], nombres = [];
-    L.forEach(o => { const p = matchNombre(o.persona, cand); if (p && !cs.some(x => x[0] === p)){ cs.push([p, chAcepto(p)]); nombres.push(p.contacto); os.push([o, { estado: "Aceptación anotada" }]); } else os.push([o, { estado: p ? "Aceptación anotada" : "Aceptó, pero no está en Outbound" }]); });
+    const cand = S.P.filter(p => enSecuencia(p) && !seqEnviados(p) && liEstado(p) !== "aceptada"), cs = [], nuevos = [], est = [], nombres = [];
+    L.forEach(o => {
+      const p = matchNombre(o.persona, cand);
+      if (p){ if (!cs.some(x => x[0] === p)){ cs.push([p, chAcepto(p)]); nombres.push(p.contacto); } est.push([o.id, "Aceptación anotada"]); return; }
+      if (matchNombre(o.persona, S.P)){ est.push([o.id, "Ya estaba en tu tablero"]); return; }
+      const nom = String(o.persona).trim();
+      if (!matchNombre(nom, nuevos)){ nuevos.push({ empresa: o.empresa ? canonEmpresa(o.empresa) : "(completar)", contacto: nom, cargo: o.cargo || "", tel: "", email: "", li: /linkedin\.com\/in\//i.test(o.link || "") ? o.link : "", etapa: POT, origen: "LinkedIn", canal: "LinkedIn", veces: 0, ult: null, prox: today,
+        notas: `${fd(today)}: Próximo paso: Mandarle el mensaje 1\n${fd(today)}: Aceptó la invitación de LinkedIn`, revisar: [!o.empresa && "Completar la empresa.", !o.cargo && "Completar el cargo."].filter(Boolean).join(" ") }); nombres.push(nom); }
+      est.push([o.id, "Agregada a Outbound"]);
+    });
     if (cs.length) await saveMany("c", cs);
-    await saveMany("o", os); render();
+    if (nuevos.length && !(await appendRows(nuevos))) return;
+    const os = est.map(([id, e]) => [(S.O || []).find(x => x.id === id), { estado: e }]).filter(x => x[0]);
+    if (os.length) await saveMany("o", os);
+    render();
     if (nombres.length) toast(nombres.length === 1 ? `${nombres[0]} aceptó tu invitación: ya podés escribirle` : `${nombres.length} personas aceptaron tu invitación: ya podés escribirles`);
   } finally { S.accBusy = false; }
 }

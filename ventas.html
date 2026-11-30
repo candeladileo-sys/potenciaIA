@@ -390,7 +390,8 @@ async function loadLive(silent){
     S.P.forEach(p => { if (p.id == null) p.id = 100000 + p._row; });
     S.V.forEach(x => { if (x.id == null) x.id = 100000 + x._row; });
     showApp(); render(); if (S.openId && get(S.openId)) openP(S.openId);
-    if (!S.reparado){ S.reparado = true; repararSecuencia(); }
+    if (!S.reparado){ S.reparado = true; await repararSecuencia(); }
+    aplicarAceptaciones();
   }catch(e){ handleErr(e); }
 }
 function handleErr(e){
@@ -670,6 +671,18 @@ const FASES = [["accion","Para hacer hoy"],["invitar","Para agregar en LinkedIn"
 const paraAccion = p => { const f = fase(p); return f === "escribir" || ((f === "seguimiento" || f === "esperando" || f === "invitar") && p.prox && diff(p.prox) <= 0); };
 const chInvitada = p => ({ prox: habil(addDays(3)), notas: `${fd(today)}: Próximo paso: Ver si aceptó la invitación de LinkedIn\n${fd(today)}: Invitación de LinkedIn enviada` + (p.notas ? "\n" + p.notas : "") });
 const chAcepto = p => ({ prox: today, notas: `${fd(today)}: Próximo paso: Mandarle el mensaje 1\n${fd(today)}: Aceptó la invitación de LinkedIn` + (p.notas ? "\n" + p.notas : "") });
+/* El agente anota en "Oportunidades" quién aceptó la invitación; acá se pasa a la ficha de esa persona */
+async function aplicarAceptaciones(){
+  if (S.accBusy) return; const L = (S.O || []).filter(o => /^acept[oó] invitaci/i.test(o.estado || "")); if (!L.length) return;
+  S.accBusy = true;
+  try{
+    const cand = S.P.filter(p => enSecuencia(p) && !seqEnviados(p) && liEstado(p) !== "aceptada"), cs = [], os = [], nombres = [];
+    L.forEach(o => { const p = matchNombre(o.persona, cand); if (p && !cs.some(x => x[0] === p)){ cs.push([p, chAcepto(p)]); nombres.push(p.contacto); os.push([o, { estado: "Aceptación anotada" }]); } else os.push([o, { estado: p ? "Aceptación anotada" : "Aceptó, pero no está en Outbound" }]); });
+    if (cs.length) await saveMany("c", cs);
+    await saveMany("o", os); render();
+    if (nombres.length) toast(nombres.length === 1 ? `${nombres[0]} aceptó tu invitación: ya podés escribirle` : `${nombres.length} personas aceptaron tu invitación: ya podés escribirles`);
+  } finally { S.accBusy = false; }
+}
 function ultEnvio(p){ const l = sentLines(p)[0]; return l ? l.slice(0, l.indexOf(":")) : ""; }
 const opNuevas = () => (S.O || []).filter(o => !o.estado || norm(o.estado).startsWith("nueva")).sort((a, b) => (b.puntaje || 0) - (a.puntaje || 0));
 function vOportunidades(){

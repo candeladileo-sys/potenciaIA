@@ -628,6 +628,15 @@ window.actualizarEvaluacion = async function(id, data) {
 </div>
 
 <script>
+
+// ── Modelo de Claude (Sonnet 4.5 se retiró el 30/11/2026; reemplazo oficial: Sonnet 5.5) ──
+// Sonnet 5.5 "piensa" por defecto; con thinking between_tools responde sin pensar antes.
+// La respuesta puede traer bloques que no son texto: se lee solo el texto.
+const CLAUDE_MODELO = 'claude-sonnet-5-5';
+function _claudeTexto(data) {
+  if (!data || !Array.isArray(data.content)) return '';
+  return data.content.filter(b => b && b.type === 'text' && typeof b.text === 'string').map(b => b.text).join('').trim();
+}
 // ══════════════════════════════════════════════════
 // IDIOMA — viene en el link (&lang=es|en|pt). Sin parámetro = español.
 // ══════════════════════════════════════════════════
@@ -1507,14 +1516,18 @@ Máximo 15 palabras. Solo la frase, sin comillas ni prefijos.` + bloqueIdiomaInt
         'X-App-Secret': 'pASCHdB6WZOwoIRIHDwmxKweF-u2R1eLNK0p3fHP9JA'
       },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-5-20250929',
-        max_tokens: 80,
+        model: CLAUDE_MODELO,
+        max_tokens: 200,
+        thinking: { type: 'between_tools' },
+        output_config: { effort: 'low' },
         system: systemPrompt,
         messages: [{ role: 'user', content: `El participante dijo: "${context.slice(-250)}". Generá la intervención.` }]
       })
     });
     const data = await res.json();
-    return data.content[0].text.trim();
+    const txt = _claudeTexto(data);
+    if (!txt) throw new Error('sin texto');
+    return txt;
   } catch(e) {
     const lw = context.split(' ').slice(-5).join(' ');
     return t('int_fallback', { w: lw });
@@ -1989,8 +2002,10 @@ ${transcript}`;
         'X-App-Secret': 'pASCHdB6WZOwoIRIHDwmxKweF-u2R1eLNK0p3fHP9JA'
       },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-5-20250929',
-        max_tokens: 1200,
+        model: CLAUDE_MODELO,
+        max_tokens: 3000,
+        thinking: { type: 'between_tools' },
+        output_config: { effort: 'high' },
         system: systemPrompt + bloqueIdiomaAnalisis(),
         messages: [{ role: 'user', content: userMsg }]
       })
@@ -2004,12 +2019,13 @@ ${transcript}`;
 
     const data = await res.json();
 
-    if (!data.content || !data.content[0]) {
+    const texto = _claudeTexto(data);
+    if (!texto) {
       console.error('Respuesta vacía de la API:', data);
       throw new Error('Respuesta vacía de la API');
     }
 
-    const clean = data.content[0].text.trim().replace(/```json|```/g,'').trim();
+    const clean = texto.replace(/```json|```/g,'').trim();
     return JSON.parse(clean);
 
   } catch(e) {

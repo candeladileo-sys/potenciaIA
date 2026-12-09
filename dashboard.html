@@ -877,6 +877,15 @@ window.cargarDeFirebase = async function() {
 </script>
 
 <script>
+
+// ── Modelo de Claude (Sonnet 4.5 se retiró el 30/11/2026; reemplazo oficial: Sonnet 5.5) ──
+// Sonnet 5.5 "piensa" por defecto; con thinking between_tools responde sin pensar antes.
+// La respuesta puede traer bloques que no son texto: se lee solo el texto.
+const CLAUDE_MODELO = 'claude-sonnet-5-5';
+function _claudeTexto(data) {
+  if (!data || !Array.isArray(data.content)) return '';
+  return data.content.filter(b => b && b.type === 'text' && typeof b.text === 'string').map(b => b.text).join('').trim();
+}
 // ── DATOS ──
 let candidatos = [];
 let ES_ADMIN_CACHE = false;
@@ -3029,8 +3038,10 @@ async function devolucionCandidato(i, btn){
         'X-App-Secret': 'pASCHdB6WZOwoIRIHDwmxKweF-u2R1eLNK0p3fHP9JA'
       },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-5-20250929',
-        max_tokens: 6000,
+        model: CLAUDE_MODELO,
+        max_tokens: 8000,
+        thinking: { type: 'between_tools' },
+        output_config: { effort: 'high' },
         system: _devSystemPrompt(),
         messages: [{ role:'user', content:
           'Nombre de pila de la persona evaluada (podés no usarlo): ' + (primerNombre || '—') + '\n\n' +
@@ -3043,9 +3054,10 @@ async function devolucionCandidato(i, btn){
       throw new Error('Anthropic ' + res.status + ': ' + errTxt);
     }
     const data = await res.json();
-    if(!data.content || !data.content[0] || !data.content[0].text) throw new Error('Respuesta vacía de la API');
+    const textoDev = _claudeTexto(data);
+    if(!textoDev) throw new Error('Respuesta vacía de la API');
     // Quitar marcas de bloque de código (```html ... ```) si Claude las agrega, y limpiar markdown suelto
-    const crudo = data.content[0].text.trim().replace(/^```[a-zA-Z]*\s*/, '').replace(/\s*```\s*$/, '');
+    const crudo = textoDev.replace(/^```[a-zA-Z]*\s*/, '').replace(/\s*```\s*$/, '');
     const cuerpo = _complLimpiarMarkdown(crudo);
     const html = _devArmarHtml(c, cuerpo);
 
@@ -3327,8 +3339,10 @@ async function generarComplementario(){
         'X-App-Secret': 'pASCHdB6WZOwoIRIHDwmxKweF-u2R1eLNK0p3fHP9JA'
       },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-5-20250929',
-        max_tokens: 12000,
+        model: CLAUDE_MODELO,
+        max_tokens: 16000,
+        thinking: { type: 'between_tools' },
+        output_config: { effort: 'high' },
         system: systemPrompt,
         messages: [{ role:'user', content: contenido }]
       })
@@ -3340,7 +3354,8 @@ if(!res.ok){
     }
 
    const data = await res.json();
-    const analisis = data.content[0].text.trim();
+    const analisis = _claudeTexto(data);
+    if(!analisis) throw new Error('Respuesta vacía de la API');
     const htmlInforme = _complAbrirInforme(cand, analisis);
 
     // Guardar el informe en Firebase para re-descargarlo sin regenerar

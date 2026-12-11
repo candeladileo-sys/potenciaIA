@@ -359,6 +359,22 @@ body {
   font-size: 13px; color: #7d5a00; font-weight: 500; display: none;
 }
 .warning-box.visible { display: block; }
+/* Control de micrófono */
+.mic-warn { background: var(--rojo-light); border-color: #f5b7b1; color: #a93226; font-size: 14px; }
+.mic-select-row { display: none; align-items: center; gap: 10px; margin: 16px 0 4px; font-size: 13px; color: var(--text-dim); }
+.mic-select-row.visible { display: flex; }
+.mic-select-row select { flex: 1; min-width: 0; padding: 8px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 13px; background: white; font-family: inherit; color: var(--text); }
+.mic-meter { height: 14px; background: #eef0f4; border-radius: 7px; overflow: hidden; margin: 18px 0 10px; }
+.mic-meter-fill { height: 100%; width: 0%; background: var(--verde); border-radius: 7px; transition: width .1s linear; }
+.mic-estado { font-size: 14px; font-weight: 600; color: var(--text-dim); min-height: 22px; }
+.mic-estado.ok { color: #1e8449; }
+.mic-estado.mal { color: #a93226; }
+.mic-ayuda { display: none; margin-top: 8px; }
+.mic-ayuda.visible { display: block; }
+.mic-ayuda .rule-list { margin: 10px 0 0; }
+.mic-ayuda-card .rule-list { margin: 0; }
+.mic-igual { display: none; background: none; border: none; color: var(--text-muted); text-decoration: underline; font-size: 12px; cursor: pointer; margin-top: 10px; font-family: inherit; }
+.mic-igual.visible { display: inline-block; }
 
 /* ── PROCESSING OVERLAY ── */
 .processing-overlay {
@@ -524,6 +540,26 @@ window.actualizarEvaluacion = async function(id, data) {
     </div>
   </div>
 
+  <!-- SCREEN 1b: PRUEBA DE MICRÓFONO -->
+  <div class="screen" id="screenMic">
+    <div class="card">
+      <h2 data-i18n="mic_h2">Probemos tu micrófono</h2>
+      <p data-i18n="mic_p">Antes de empezar, decí en voz alta: "Hola, estoy listo/a para empezar". Cuando te escuchemos bien, se habilita el botón para continuar.</p>
+      <div class="mic-select-row" id="micSelectRow">
+        <label for="micSelect" data-i18n="mic_label">Micrófono:</label>
+        <select id="micSelect" onchange="cambiarMicrofono()"></select>
+      </div>
+      <div class="mic-meter"><div class="mic-meter-fill" id="micMeterFill"></div></div>
+      <div class="mic-estado" id="micEstado"></div>
+      <div class="mic-ayuda" id="micAyuda" data-i18n-html="mic_ayuda_html"><ul class="rule-list"><li>Que el micrófono no esté silenciado (fijate el botón de silencio del auricular o de la computadora).</li><li>Si tenés más de un micrófono, elegí el correcto en la lista de arriba.</li><li>Cerrá Zoom, Teams, Meet u otros programas que puedan estar usando el micrófono.</li><li>Si el navegador te pregunta por el micrófono, tocá "Permitir".</li><li>Si podés, usá Google Chrome en una computadora y auriculares con micrófono.</li></ul></div>
+      <button class="mic-igual" id="btnMicIgual" onclick="micContinuar()" data-i18n="mic_igual">Continuar de todos modos</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btnMicOk" onclick="micContinuar()" disabled data-i18n="mic_continuar">Continuar →</button>
+      <button class="btn btn-secondary" onclick="micReintentar()" data-i18n="mic_reintentar">Probar de nuevo</button>
+    </div>
+  </div>
+
   <!-- SCREEN 2: PRE-TOPIC -->
   <div class="screen" id="screenTopic">
     <div class="card">
@@ -589,6 +625,7 @@ window.actualizarEvaluacion = async function(id, data) {
 
     <div class="waveform-container" id="waveform"></div>
     <div class="warning-box" id="warningBox"></div>
+    <div class="warning-box mic-warn" id="micWarnBox"></div>
 
     <div class="transcript-area" id="transcriptArea">
       <div style="font-size:13px;color:var(--text-muted);text-align:center;padding:12px 0" data-i18n="tr_placeholder">El transcript aparecerá aquí mientras hablás</div>
@@ -608,6 +645,19 @@ window.actualizarEvaluacion = async function(id, data) {
       <div style="font-size:15px;color:var(--text-dim);line-height:1.7;max-width:400px;margin:0 auto;" data-i18n="thanks_p">Tu evaluación fue registrada correctamente. El equipo de selección recibirá los resultados en breve.</div>
     </div>
     <div style="text-align:center;font-size:11px;color:var(--text-muted);margin-top:20px;padding-top:20px;border-top:1px solid var(--border);" data-i18n="footer">PotenciaIA · Basado en la teoría de E. Jaques</div>
+  </div>
+
+  <!-- SCREEN 4b: NO SE REGISTRÓ LA VOZ (se puede reintentar con el mismo link) -->
+  <div class="screen" id="screenSinAudio">
+    <div style="text-align:center;padding:56px 24px 12px;">
+      <div style="font-size:48px;margin-bottom:14px;">🎙️</div>
+      <div style="font-family:'Syne',sans-serif;font-size:26px;font-weight:700;color:var(--text);margin-bottom:14px;" data-i18n="sa_t">No pudimos registrar tu voz</div>
+      <div style="font-size:15px;color:var(--text-dim);line-height:1.7;max-width:440px;margin:0 auto;" data-i18n="sa_p">La grabación de la entrevista llegó vacía, así que no se envió ningún resultado. Suele pasar por el micrófono. Revisá estos puntos y volvé a intentarlo con este mismo link.</div>
+    </div>
+    <div class="card mic-ayuda-card" data-i18n-html="sa_ayuda_html"><ul class="rule-list"><li>Que el micrófono no esté silenciado (fijate el botón de silencio del auricular o de la computadora).</li><li>Si tenés más de un micrófono, al volver a intentar elegí el correcto en la prueba de micrófono.</li><li>Cerrá Zoom, Teams, Meet u otros programas que puedan estar usando el micrófono.</li><li>Si el navegador te pregunta por el micrófono, tocá "Permitir".</li><li>Si podés, usá Google Chrome en una computadora y auriculares con micrófono.</li></ul></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="location.reload()" data-i18n="sa_btn">Volver a intentar</button>
+    </div>
   </div>
 
   <div class="screen" id="screenExpirado">
@@ -692,6 +742,24 @@ const I18N = {
     spk_user: '◆ Participante',
     alert_consent: 'Para continuar, tenés que aceptar que la entrevista se grabará y analizará.',
     alert_mic: 'No pudimos acceder a tu micrófono. Revisá que tu navegador tenga permiso para usarlo (buscá el ícono de micrófono en la barra de direcciones) e intentá de nuevo.',
+    mic_h2: 'Probemos tu micrófono',
+    mic_p: 'Antes de empezar, decí en voz alta: "Hola, estoy listo/a para empezar". Cuando te escuchemos bien, se habilita el botón para continuar.',
+    mic_label: 'Micrófono:',
+    mic_esperando: 'Esperando que hables…',
+    mic_ok: '✓ ¡Te escuchamos bien! Ya podés continuar.',
+    mic_sin_medicion: 'En este navegador no podemos medir el volumen. Si podés, usá Google Chrome en una computadora.',
+    mic_no_escucho: 'Todavía no te escuchamos. Revisá estos puntos y tocá "Probar de nuevo":',
+    mic_ayuda_html: '<ul class="rule-list"><li>Que el micrófono no esté silenciado (fijate el botón de silencio del auricular o de la computadora).</li><li>Si tenés más de un micrófono, elegí el correcto en la lista de arriba.</li><li>Cerrá Zoom, Teams, Meet u otros programas que puedan estar usando el micrófono.</li><li>Si el navegador te pregunta por el micrófono, tocá "Permitir".</li><li>Si podés, usá Google Chrome en una computadora y auriculares con micrófono.</li></ul>',
+    sa_ayuda_html: '<ul class="rule-list"><li>Que el micrófono no esté silenciado (fijate el botón de silencio del auricular o de la computadora).</li><li>Si tenés más de un micrófono, al volver a intentar elegí el correcto en la prueba de micrófono.</li><li>Cerrá Zoom, Teams, Meet u otros programas que puedan estar usando el micrófono.</li><li>Si el navegador te pregunta por el micrófono, tocá "Permitir".</li><li>Si podés, usá Google Chrome en una computadora y auriculares con micrófono.</li></ul>',
+    mic_continuar: 'Continuar →',
+    mic_reintentar: 'Probar de nuevo',
+    mic_igual: 'Continuar de todos modos',
+    mic_warn_silencio: '🎙️ Hace un rato que no te escuchamos. Si estás hablando, revisá que tu micrófono no esté silenciado y que sea el correcto.',
+    mic_warn_cortado: '🎙️ Se perdió la conexión con tu micrófono. Revisá que siga conectado.',
+    sa_t: 'No pudimos registrar tu voz',
+    sa_p: 'La grabación de la entrevista llegó vacía, así que no se envió ningún resultado. Suele pasar por el micrófono. Revisá estos puntos y volvé a intentarlo con este mismo link.',
+    sa_btn: 'Volver a intentar',
+    sa_speak: 'No pudimos registrar tu voz. Revisá tu micrófono y volvé a intentarlo.',
     alert_browser: 'Tu navegador no soporta reconocimiento de voz. Usá Chrome.',
     speech_intro: 'Te voy a pedir que hables sobre un tema que te voy a indicar. La idea es ver cómo organizás tu discurso. No voy a realizar ningún juicio de valor sobre lo que digas ni sobre el contenido. Puedo hacerte alguna pregunta para que te explayés más, pero la consigna es que hables durante al menos diez minutos sobre el tema. En unos segundos vas a ver tu tema.',
     speech_adelante: 'Adelante. La idea es ver cómo organizás tu discurso sobre el tema que acabás de ver. Tenés entre seis y diez minutos. Cuando quieras, comenzá.',
@@ -770,6 +838,24 @@ const I18N = {
     spk_user: '◆ Participant',
     alert_consent: 'To continue, you need to accept that the interview will be recorded and analyzed.',
     alert_mic: 'We could not access your microphone. Check that your browser has permission to use it (look for the microphone icon in the address bar) and try again.',
+    mic_h2: "Let's test your microphone",
+    mic_p: 'Before starting, say out loud: "Hello, I am ready to begin." Once we can hear you clearly, the button to continue will be enabled.',
+    mic_label: 'Microphone:',
+    mic_esperando: 'Waiting for you to speak…',
+    mic_ok: '✓ We can hear you! You can continue.',
+    mic_sin_medicion: 'We cannot measure the volume in this browser. If you can, use Google Chrome on a computer.',
+    mic_no_escucho: 'We still cannot hear you. Check these points and tap "Try again":',
+    mic_ayuda_html: '<ul class="rule-list"><li>Make sure the microphone is not muted (check the mute button on your headset or computer).</li><li>If you have more than one microphone, choose the right one in the list above.</li><li>Close Zoom, Teams, Meet or other programs that may be using the microphone.</li><li>If the browser asks about the microphone, tap "Allow".</li><li>If you can, use Google Chrome on a computer and a headset with a microphone.</li></ul>',
+    sa_ayuda_html: '<ul class="rule-list"><li>Make sure the microphone is not muted (check the mute button on your headset or computer).</li><li>If you have more than one microphone, choose the right one in the microphone test when you try again.</li><li>Close Zoom, Teams, Meet or other programs that may be using the microphone.</li><li>If the browser asks about the microphone, tap "Allow".</li><li>If you can, use Google Chrome on a computer and a headset with a microphone.</li></ul>',
+    mic_continuar: 'Continue →',
+    mic_reintentar: 'Try again',
+    mic_igual: 'Continue anyway',
+    mic_warn_silencio: '🎙️ We have not heard you for a while. If you are speaking, check that your microphone is not muted and that it is the right one.',
+    mic_warn_cortado: '🎙️ The connection with your microphone was lost. Check that it is still connected.',
+    sa_t: 'We could not record your voice',
+    sa_p: 'The interview recording came through empty, so no result was sent. This usually happens because of the microphone. Check these points and try again with this same link.',
+    sa_btn: 'Try again',
+    sa_speak: 'We could not record your voice. Please check your microphone and try again.',
     alert_browser: 'Your browser does not support speech recognition. Please use Chrome.',
     speech_intro: 'I am going to ask you to talk about a topic that I will give you. The idea is to see how you organize your discourse. I will not make any value judgment about what you say or about the content. I may ask you a question so that you can elaborate further, but the instruction is to speak for at least ten minutes about the topic. In a few seconds you will see your topic.',
     speech_adelante: 'Go ahead. The idea is to see how you organize your discourse on the topic you just saw. You have between six and ten minutes. Whenever you are ready, begin.',
@@ -848,6 +934,24 @@ const I18N = {
     spk_user: '◆ Participante',
     alert_consent: 'Para continuar, você precisa aceitar que a entrevista será gravada e analisada.',
     alert_mic: 'Não conseguimos acessar seu microfone. Verifique se o navegador tem permissão para usá-lo (procure o ícone de microfone na barra de endereços) e tente novamente.',
+    mic_h2: 'Vamos testar seu microfone',
+    mic_p: 'Antes de começar, diga em voz alta: "Olá, estou pronto/a para começar". Quando ouvirmos você bem, o botão para continuar será habilitado.',
+    mic_label: 'Microfone:',
+    mic_esperando: 'Aguardando você falar…',
+    mic_ok: '✓ Estamos ouvindo você! Já pode continuar.',
+    mic_sin_medicion: 'Neste navegador não conseguimos medir o volume. Se puder, use o Google Chrome em um computador.',
+    mic_no_escucho: 'Ainda não estamos ouvindo você. Verifique estes pontos e toque em "Testar de novo":',
+    mic_ayuda_html: '<ul class="rule-list"><li>Verifique se o microfone não está silenciado (confira o botão de mudo do fone ou do computador).</li><li>Se você tiver mais de um microfone, escolha o correto na lista acima.</li><li>Feche Zoom, Teams, Meet ou outros programas que possam estar usando o microfone.</li><li>Se o navegador perguntar sobre o microfone, toque em "Permitir".</li><li>Se puder, use o Google Chrome em um computador e fones com microfone.</li></ul>',
+    sa_ayuda_html: '<ul class="rule-list"><li>Verifique se o microfone não está silenciado (confira o botão de mudo do fone ou do computador).</li><li>Se você tiver mais de um microfone, ao tentar novamente escolha o correto no teste de microfone.</li><li>Feche Zoom, Teams, Meet ou outros programas que possam estar usando o microfone.</li><li>Se o navegador perguntar sobre o microfone, toque em "Permitir".</li><li>Se puder, use o Google Chrome em um computador e fones com microfone.</li></ul>',
+    mic_continuar: 'Continuar →',
+    mic_reintentar: 'Testar de novo',
+    mic_igual: 'Continuar mesmo assim',
+    mic_warn_silencio: '🎙️ Faz um tempo que não ouvimos você. Se você está falando, verifique se o microfone não está silenciado e se é o correto.',
+    mic_warn_cortado: '🎙️ A conexão com seu microfone foi perdida. Verifique se ele continua conectado.',
+    sa_t: 'Não conseguimos registrar sua voz',
+    sa_p: 'A gravação da entrevista chegou vazia, então nenhum resultado foi enviado. Isso costuma acontecer por causa do microfone. Verifique estes pontos e tente novamente com este mesmo link.',
+    sa_btn: 'Tentar novamente',
+    sa_speak: 'Não conseguimos registrar sua voz. Verifique seu microfone e tente novamente.',
     alert_browser: 'Seu navegador não suporta reconhecimento de voz. Use o Chrome.',
     speech_intro: 'Vou pedir que você fale sobre um tema que vou indicar. A ideia é ver como você organiza seu discurso. Não vou fazer nenhum julgamento de valor sobre o que você disser nem sobre o conteúdo. Posso fazer alguma pergunta para que você desenvolva mais, mas a instrução é que você fale durante pelo menos dez minutos sobre o tema. Em alguns segundos você verá seu tema.',
     speech_adelante: 'Pode começar. A ideia é ver como você organiza seu discurso sobre o tema que acabou de ver. Você tem entre seis e dez minutos. Quando quiser, comece.',
@@ -1048,7 +1152,8 @@ function showScreen(id) {
   document.getElementById(id).classList.add('active');
   const labels = {
     screenSetup: t('phase_inicio'), screenTopic: t('phase_prep'),
-    screenInterview: t('phase_entrevista'), screenThanks: t('phase_fin')
+    screenInterview: t('phase_entrevista'), screenThanks: t('phase_fin'),
+    screenMic: t('phase_prep'), screenSinAudio: t('phase_fin')
   };
   document.getElementById('phaseBadge').textContent = labels[id] || '';
 }
@@ -1066,6 +1171,11 @@ function initWaveform() {
 function setWaveActive(active) {
   clearInterval(waveInterval);
   const bars = document.querySelectorAll('.wave-bar');
+  ondasActivas = active;
+  if (micAnalyser) {   // con medición real: las mueve el monitor del micrófono
+    bars.forEach(b => { b.style.opacity = active ? '0.6' : '0.3'; if (!active) b.style.height = '4px'; });
+    return;
+  }
   if (active) {
     bars.forEach(b => { b.style.height = (4 + Math.random()*28)+'px'; b.style.opacity='0.6'; });
     waveInterval = setInterval(() => {
@@ -1153,6 +1263,233 @@ function speak(text) {
   });
 }
 
+
+// ══════════════════════════════════════════════════
+// CONTROL DE MICRÓFONO
+// 1) Prueba antes de empezar: no deja avanzar hasta escuchar a la persona.
+// 2) Durante la entrevista: avisa si pasan 20 s sin captar sonido.
+// El mismo micrófono probado es el que después se graba para Deepgram.
+// ══════════════════════════════════════════════════
+let micStream = null, micCtx = null, micAnalyser = null, micData = null, micLoop = null;
+let micDeviceId = '', ondasActivas = false;
+let micTestOk = false, micTestStart = 0, micVozMs = 0, micUltimoTick = 0;
+let ultimoSonidoTs = 0, micSinMedirMs = 0;
+const MIC_UMBRAL = 0.006;              // volumen (RMS) a partir del cual consideramos que hay voz
+const MIC_PRUEBA_VOZ_MS = 700;         // cuánta voz hace falta en la prueba para aprobar
+const MIC_PRUEBA_AYUDA_MS = 10000;     // a los 10 s sin escuchar nada, mostramos la ayuda
+const MIC_PRUEBA_IGUAL_MS = 30000;     // a los 30 s, aparece "Continuar de todos modos"
+const MIC_SILENCIO_AVISO_MS = 20000;   // durante la entrevista: aviso tras 20 s sin sonido
+const MIN_PALABRAS_VOZ = 20;           // menos que esto al final = no se registró la voz
+
+// El medidor de volumen se crea una sola vez y dentro de un clic del usuario
+// (si no, en iPhone/Safari queda "dormido" y mediría silencio aunque el micrófono ande).
+function prepararMedidor() {
+  try {
+    if (!micCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) micCtx = new AC(); }
+    if (micCtx && micCtx.state !== 'running') { const pr = micCtx.resume(); if (pr && pr.catch) pr.catch(() => {}); }
+  } catch(e) { console.warn('No se pudo preparar el medidor de volumen:', e); }
+}
+
+function cerrarMicrofono() {
+  clearInterval(micLoop); micLoop = null;
+  if (micStream) { try { micStream.getTracks().forEach(tr => tr.stop()); } catch(e) {} }
+  micStream = null; micAnalyser = null; micData = null;
+}
+
+async function abrirMicrofono(deviceId) {
+  prepararMedidor();
+  if (micStream) { try { micStream.getTracks().forEach(tr => tr.stop()); } catch(e) {} }
+  micStream = null; micAnalyser = null; micData = null;
+  const constraints = { audio: deviceId ? { deviceId: { exact: deviceId } } : true };
+  micStream = await navigator.mediaDevices.getUserMedia(constraints);
+  try { micDeviceId = (micStream.getAudioTracks()[0].getSettings() || {}).deviceId || deviceId || ''; } catch(e) {}
+  try {
+    prepararMedidor();
+    if (!micCtx) throw new Error('sin AudioContext');
+    const src = micCtx.createMediaStreamSource(micStream);
+    micAnalyser = micCtx.createAnalyser();
+    micAnalyser.fftSize = 1024;
+    src.connect(micAnalyser);
+    micData = new Float32Array(micAnalyser.fftSize);
+  } catch(e) {
+    console.warn('No se puede medir el volumen del micrófono en este navegador:', e);
+    micAnalyser = null;
+  }
+  return micStream;
+}
+
+// Volumen actual del micrófono (0 = silencio). Devuelve -1 si no se puede medir.
+function nivelMic() {
+  if (!micAnalyser || !micData || !micCtx) return -1;
+  try {
+    if (micCtx.state !== 'running') { prepararMedidor(); return -1; }
+    let sum = 0;
+    if (micAnalyser.getFloatTimeDomainData) {
+      micAnalyser.getFloatTimeDomainData(micData);
+      for (let i = 0; i < micData.length; i++) sum += micData[i] * micData[i];
+    } else {
+      const b = new Uint8Array(micAnalyser.fftSize);
+      micAnalyser.getByteTimeDomainData(b);
+      for (let i = 0; i < b.length; i++) { const v = (b[i] - 128) / 128; sum += v * v; }
+    }
+    return Math.sqrt(sum / micData.length);
+  } catch(e) { return -1; }
+}
+
+function micCortado() {
+  if (!micStream) return true;
+  const tr = micStream.getAudioTracks()[0];
+  return !tr || tr.readyState === 'ended';
+}
+
+async function llenarListaMicrofonos() {
+  const row = document.getElementById('micSelectRow');
+  const sel = document.getElementById('micSelect');
+  try {
+    const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput' && d.deviceId !== 'communications');
+    if (devs.length < 2) { row.classList.remove('visible'); return; }
+    sel.innerHTML = '';
+    devs.forEach((d, i) => {
+      const o = document.createElement('option');
+      o.value = d.deviceId === 'default' ? '' : d.deviceId;
+      o.textContent = d.label || (t('mic_label').replace(':', '') + ' ' + (i + 1));
+      sel.appendChild(o);
+    });
+    const actual = [...sel.options].find(o => o.value && o.value === micDeviceId);
+    sel.value = actual ? actual.value : sel.options[0].value;
+    row.classList.add('visible');
+  } catch(e) { row.classList.remove('visible'); }
+}
+
+function _micEstado(clave, clase) {
+  const el = document.getElementById('micEstado');
+  el.textContent = t(clave);
+  el.className = 'mic-estado' + (clase ? ' ' + clase : '');
+}
+
+async function iniciarPruebaMic() {
+  showScreen('screenMic');
+  micTestOk = false; micVozMs = 0; micSinMedirMs = 0; micTestStart = Date.now(); micUltimoTick = Date.now();
+  document.getElementById('btnMicOk').disabled = true;
+  document.getElementById('micAyuda').classList.remove('visible');
+  document.getElementById('btnMicIgual').classList.remove('visible');
+  document.getElementById('micMeterFill').style.width = '0%';
+  _micEstado('mic_esperando');
+  await llenarListaMicrofonos();
+  clearInterval(micLoop);
+  micLoop = setInterval(tickPruebaMic, 100);
+}
+
+function tickPruebaMic() {
+  const ahora = Date.now(), dt = ahora - micUltimoTick; micUltimoTick = ahora;
+  const lv = nivelMic();
+  if (lv < 0) {                      // este navegador no deja medir: no bloqueamos
+    micSinMedirMs += dt;
+    if (micSinMedirMs < 1500) return;
+    if (!micTestOk) { micTestOk = true; document.getElementById('btnMicOk').disabled = false; _micEstado('mic_sin_medicion'); }
+    return;
+  }
+  micSinMedirMs = 0;
+  document.getElementById('micMeterFill').style.width = Math.min(100, Math.round(lv / 0.08 * 100)) + '%';
+  if (lv > MIC_UMBRAL) micVozMs += dt;
+  if (!micTestOk && micVozMs >= MIC_PRUEBA_VOZ_MS) {
+    micTestOk = true;
+    document.getElementById('btnMicOk').disabled = false;
+    document.getElementById('micAyuda').classList.remove('visible');
+    document.getElementById('btnMicIgual').classList.remove('visible');
+    _micEstado('mic_ok', 'ok');
+  }
+  if (!micTestOk && ahora - micTestStart > MIC_PRUEBA_AYUDA_MS) {
+    _micEstado('mic_no_escucho', 'mal');
+    document.getElementById('micAyuda').classList.add('visible');
+  }
+  if (!micTestOk && ahora - micTestStart > MIC_PRUEBA_IGUAL_MS) {
+    document.getElementById('btnMicIgual').classList.add('visible');
+  }
+}
+
+async function micReintentar() {
+  try { await abrirMicrofono(document.getElementById('micSelect').value || micDeviceId || undefined); }
+  catch(e) { alert(t('alert_mic')); return; }
+  iniciarPruebaMic();
+}
+
+async function cambiarMicrofono() {
+  try { await abrirMicrofono(document.getElementById('micSelect').value || undefined); }
+  catch(e) { alert(t('alert_mic')); return; }
+  iniciarPruebaMic();
+}
+
+function micContinuar() {
+  clearInterval(micLoop); micLoop = null;
+  elegirTemaYMostrar();
+}
+
+function elegirTemaYMostrar() {
+  let newTopic, attempts = 0;
+  do {
+    newTopic = TOPICS[Math.floor(Math.random() * TOPICS.length)];
+    attempts++;
+  } while (newTopic === selectedTopic && TOPICS.length > 1 && attempts < 10);
+  selectedTopic = newTopic;
+  showScreen('screenTopic');
+}
+
+// Durante la entrevista: ondas con el volumen real + aviso si no se escucha nada
+function iniciarMonitorMic() {
+  ultimoSonidoTs = Date.now();
+  clearInterval(micLoop);
+  micLoop = setInterval(() => {
+    if (interviewPhase === 'ended') { clearInterval(micLoop); micLoop = null; ocultarAvisoMic(); return; }
+    const ahora = Date.now();
+    const lv = nivelMic();
+    if (lv >= 0 && ondasActivas) {
+      const base = Math.min(1, lv / 0.06);
+      document.querySelectorAll('.wave-bar').forEach(b => { b.style.height = (4 + base * 30 * (0.45 + Math.random() * 0.55)) + 'px'; });
+    }
+    if (isSpeaking || interviewPhase !== 'speaking') { ultimoSonidoTs = ahora; return; }
+    if (micCortado()) { mostrarAvisoMic('mic_warn_cortado'); return; }
+    if (lv < 0) return;                                  // sin medición: no avisamos por silencio
+    if (lv > MIC_UMBRAL) { ultimoSonidoTs = ahora; ocultarAvisoMic(); return; }
+    if (ahora - ultimoSonidoTs > MIC_SILENCIO_AVISO_MS) mostrarAvisoMic('mic_warn_silencio');
+  }, 150);
+}
+
+function mostrarAvisoMic(clave) {
+  const box = document.getElementById('micWarnBox');
+  if (!box) return;
+  box.textContent = t(clave);
+  box.classList.add('visible');
+}
+function ocultarAvisoMic() {
+  const box = document.getElementById('micWarnBox');
+  if (box) box.classList.remove('visible');
+}
+
+// Reconocimiento de voz del navegador como RESPALDO (solo Chrome/Edge en computadora:
+// en celulares y en Safari puede pelearse con la grabación principal).
+const ES_MOVIL = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const RESPALDO_NAVEGADOR = !!window.chrome && !ES_MOVIL && !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+let recDeshabilitado = false, recErroresRed = 0;
+
+// Si al final no quedó voz registrada: no se analiza (no se gasta crédito), el link sigue
+// sirviendo y RRHH ve en el tablero que hubo un intento sin audio.
+async function manejarSinVoz() {
+  try {
+    if (sessionToken && typeof window.actualizarEvaluacion === 'function') {
+      await window.actualizarEvaluacion(sessionToken, {
+        estado: 'enviado',
+        intento_sin_audio_fecha: new Date().toISOString(),
+        intento_sin_audio_duracion: `${Math.floor(elapsedSeconds/60)} min ${elapsedSeconds%60} ${t('seg')}`
+      });
+    }
+  } catch(e) { console.warn('No se pudo registrar el intento sin audio:', e); }
+  cerrarMicrofono();
+  document.getElementById('processingOverlay').classList.remove('active');
+  showScreen('screenSinAudio');
+  speak(t('sa_speak'));
+}
+
 // ── SETUP ──
 async function startSetup() {
   // La clave de Anthropic ahora la maneja el Worker, no hace falta pedirla acá.
@@ -1161,22 +1498,15 @@ async function startSetup() {
     alert(t('alert_consent'));
     return;
   }
-  if (!demoMode) {
-    try {
-      const testStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      testStream.getTracks().forEach(t => t.stop()); // solo probamos el permiso, todavía no grabamos
-    } catch (err) {
-      alert(t('alert_mic'));
-      return;
-    }
+  if (demoMode) { elegirTemaYMostrar(); return; }
+  prepararMedidor();
+  try {
+    await abrirMicrofono();          // pide permiso y deja el micrófono abierto para la prueba
+  } catch (err) {
+    alert(t('alert_mic'));
+    return;
   }
-  let newTopic, attempts = 0;
-  do {
-    newTopic = TOPICS[Math.floor(Math.random() * TOPICS.length)];
-    attempts++;
-  } while (newTopic === selectedTopic && TOPICS.length > 1 && attempts < 10);
-  selectedTopic = newTopic;
-  showScreen('screenTopic');
+  iniciarPruebaMic();
 }
 
 async function startIntroThenCountdown() {
@@ -1233,7 +1563,9 @@ async function startInterview() {
   addTranscriptEntry('agent', intro);
   interviewPhase = 'speaking';
   startTimer();
-  startDeepgramRecording();  // fuente única del transcript — se queda con el micrófono
+  await startDeepgramRecording();  // fuente principal del transcript (usa el micrófono ya probado)
+  iniciarMonitorMic();             // ondas reales + aviso si no se escucha nada
+  if (RESPALDO_NAVEGADOR) startContinuousListening();   // respaldo: reconocimiento del navegador
   setStatus('listening', t('escuchando'));
 }
 
@@ -1306,7 +1638,7 @@ let flushTimer = null;
 
 function initRecognition() {
   if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-    alert(t('alert_browser'));
+    console.warn('Este navegador no tiene reconocimiento de voz: se usa solo la grabación.');
     return null;
   }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1316,14 +1648,14 @@ function initRecognition() {
   rec.onresult = (e) => {
     if (isSpeaking || interviewPhase === 'ended') return;
     clearTimeout(flushTimer);
-    resetClosingSilenceTimer();
+    // (El cierre automático por silencio o por frases quedó desactivado: hoy se cierra con el botón.)
 
     let interim = '';
     for (let i = e.resultIndex; i < e.results.length; i++) {
       if (e.results[i].isFinal) {
         pendingFinalBuf += e.results[i][0].transcript + ' ';
         accumulatedUserText += e.results[i][0].transcript + ' ';
-        if (!synthesisRequested && interviewPhase === 'speaking') {
+        if (false && !synthesisRequested && interviewPhase === 'speaking') {
           if (detectsClosingPhrase(e.results[i][0].transcript)) {
             clearTimeout(closingSilenceTimer);
             synthesisRequested = true;
@@ -1348,9 +1680,9 @@ function initRecognition() {
 
   rec.onend = () => {
     // Siempre reiniciar automáticamente salvo que la entrevista haya terminado
-    if (interviewPhase !== 'ended') {
+    if (interviewPhase !== 'ended' && !recDeshabilitado) {
       setTimeout(() => {
-        if (interviewPhase !== 'ended') {
+        if (interviewPhase !== 'ended' && !recDeshabilitado) {
           try { rec.start(); } catch(err) {}
         }
       }, 300);
@@ -1361,6 +1693,8 @@ function initRecognition() {
     if (e.error !== 'no-speech' && e.error !== 'aborted') {
       console.warn('Speech recognition error:', e.error);
     }
+    if (['not-allowed', 'service-not-allowed', 'audio-capture', 'language-not-supported'].includes(e.error)) recDeshabilitado = true;
+    if (e.error === 'network' && ++recErroresRed >= 3) recDeshabilitado = true;
     // El onend se encarga de reiniciar
   };
 
@@ -1403,7 +1737,8 @@ let audioStream = null;
 
 async function startDeepgramRecording() {
   try {
-    audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    if (micCortado()) await abrirMicrofono(micDeviceId || undefined);
+    audioStream = micStream;
     audioChunks = [];
     let mimeType = '';
     if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported) {
@@ -1711,6 +2046,18 @@ async function endInterview() {
   }
 
   // ── ¿Hubo discurso real capturado? (para no gastar crédito si falló la captura de audio) ──
+  // ── ¿Quedó voz registrada? Si no, avisamos y el link sigue sirviendo ──
+  const _palabras = (txt) => String(txt || '').trim().split(/\s+/).filter(Boolean).length;
+  const palabrasVoz = Math.max(
+    _palabras(deepgramText),
+    _palabras(transcriptLog.filter(e => e.speaker !== 'agent').map(e => e.text).join(' '))
+  );
+  console.log('Control de voz — palabras registradas:', palabrasVoz);
+  if (!demoMode && palabrasVoz < MIN_PALABRAS_VOZ) {
+    await manejarSinVoz();
+    return;
+  }
+
   const hayDiscurso = (deepgramText && deepgramText.trim().length > 0) ||
                       transcriptLog.some(e => e.speaker !== 'agent' && e.text && e.text.trim().length > 0);
 

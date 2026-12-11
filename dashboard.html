@@ -978,6 +978,8 @@ const I18N = {
     'tabla.eliminarTitle': 'Eliminar evaluación',
     'estado.listo': 'Informe listo',
     'estado.insuficiente': 'Discurso breve',
+    'estado.sinAudio': 'Intento sin audio',
+    'estado.sinAudioTitle': 'La persona hizo la entrevista el {f}, pero no se grabó su voz. Puede volver a intentarlo con el mismo link.',
     'estado.pendiente': 'Análisis pendiente',
     'estado.enviado': 'Link enviado',
     'estado.otro': 'Pendiente',
@@ -1378,6 +1380,8 @@ Al terminar vas a ver un mensaje de confirmación en pantalla — ahí ya está,
     'tabla.eliminarTitle': 'Delete assessment',
     'estado.listo': 'Report ready',
     'estado.insuficiente': 'Short speech',
+    'estado.sinAudio': 'Attempt without audio',
+    'estado.sinAudioTitle': 'The person took the interview on {f}, but their voice was not recorded. They can try again with the same link.',
     'estado.pendiente': 'Analysis pending',
     'estado.enviado': 'Link sent',
     'estado.otro': 'Pending',
@@ -1778,6 +1782,8 @@ When you finish, you'll see a confirmation message on screen — that's it, ther
     'tabla.eliminarTitle': 'Excluir avaliação',
     'estado.listo': 'Relatório pronto',
     'estado.insuficiente': 'Discurso breve',
+    'estado.sinAudio': 'Tentativa sem áudio',
+    'estado.sinAudioTitle': 'A pessoa fez a entrevista em {f}, mas a voz não foi gravada. Ela pode tentar novamente com o mesmo link.',
     'estado.pendiente': 'Análise pendente',
     'estado.enviado': 'Link enviado',
     'estado.otro': 'Pendente',
@@ -2642,7 +2648,7 @@ function renderTabla() {
     const estado  = c.estado === 'listo'        ? `<span class="sp-pill sp-listo">${t('estado.listo')}</span>`
                   : c.estado === 'insuficiente'  ? `<span class="sp-pill" style="background:#fef3c7;color:#92400e;border:1px solid #fcd34d;">${t('estado.insuficiente')}</span>`
                   : c.estado === 'pendiente'     ? `<span class="sp-pill sp-pendiente">${t('estado.pendiente')}</span>`
-                  : c.estado === 'enviado'       ? `<span class="sp-pill sp-enviado">${t('estado.enviado')}</span>`
+                  : c.estado === 'enviado'       ? `<span class="sp-pill sp-enviado">${t('estado.enviado')}</span>` + (c._raw && c._raw.intento_sin_audio_fecha ? `<div title="${t('estado.sinAudioTitle', { f: new Date(c._raw.intento_sin_audio_fecha).toLocaleString(_locale()) })}" style="font-size:10px;font-weight:600;color:#b45309;margin-top:5px;">⚠ ${t('estado.sinAudio')}</div>` : '')
                   :                               `<span class="sp-pill sp-pendiente">${t('estado.otro')}</span>`;
     const conf    = c.confianza ? `<div class="conf-wrap"><div class="conf-bar"><div class="conf-fill" style="width:${c.confianza}%"></div></div><span style="font-size:12px;color:var(--text-muted)">${c.confianza}%</span></div>` : '—';
     const fit     = c.fit ? `<div style="display:flex;align-items:center;gap:6px;"><div class="fit-dot ${c.fit==='encaja'?'fit-encaja':'fit-no'}"></div><span style="font-size:12px">${c.fit==='encaja'?t('fit.encaja'):t('fit.noAlcanza')}</span></div>` : '—';
